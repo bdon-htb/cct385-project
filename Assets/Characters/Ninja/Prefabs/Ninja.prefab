@@ -69,7 +69,13 @@ PrefabInstance:
       addedObject: {fileID: 3684438344360714072}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1795413223637893878}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 2518428541523434615}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6129248898634410649}
   m_SourcePrefab: {fileID: 100100000, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
 --- !u!1 &7111339352669090421 stripped
 GameObject:
@@ -95,9 +101,27 @@ NavMeshAgent:
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2
-  m_BaseOffset: 0
+  m_BaseOffset: -0.08
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1795413223637893878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7111339352669090421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08ad8b0844abcbf47b677a294226276c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  waypoints:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  waypointWaitTime: 2
 --- !u!114 &2518428541523434615
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -110,4 +134,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d1f8690fbbd2a44c99d64033f729f66, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
-  target: {fileID: 0}
+  walkSpeed: 1.5
+  runSpeed: 4
+--- !u!114 &6129248898634410649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7111339352669090421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df3edfbe4f952446b8f659ba27fbb3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimation
