@@ -163,6 +163,10 @@ public class EnemyAI : MonoBehaviour
                     enemyAnimation.StartLookAround();
 
                 break;
+
+            case EnemyState.Attack:
+                ChangeState(EnemyState.Chase);
+                break;
         }
     }
 

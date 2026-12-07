@@ -726,6 +726,12 @@ PrefabInstance:
       addedObject: {fileID: 3900104218468971060}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d2900edbcd4c17749afbde141b71bb32, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 6930760994832615254}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d2900edbcd4c17749afbde141b71bb32, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8004650707512366925}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d2900edbcd4c17749afbde141b71bb32, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 2837574917317102817}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d2900edbcd4c17749afbde141b71bb32, type: 3}
       insertIndex: -1
@@ -808,6 +814,31 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 1.08, z: 0}
+--- !u!114 &6930760994832615254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7831821286766758241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 623f4eae99626ad4ba20a3ba6507b28f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 3
+--- !u!114 &8004650707512366925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7831821286766758241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d1b277b2fe6f3409d74c5c1445f927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
 --- !u!114 &2837574917317102817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -868,6 +899,7 @@ MonoBehaviour:
   walkRotationSpeed: 5
   sprintRotationSpeed: 10
   jumpForce: 6
+  pushForce: 30
   footstepDistance: 1.25
   sprintFootstepDistance: 3
   minLandingAirborneTime: 0.3
@@ -981,30 +1013,30 @@ MonoBehaviour:
   audioSource: {fileID: 8794442544676682216}
   bowDraw:
     clip: {fileID: 8300000, guid: 0988e1a7089d1754aa221304047490a0, type: 3}
-    volume: 0.5
+    volume: 0.7
     pitch: 1.25
     pitchVariation: 0.05
   bowRelease:
     clip: {fileID: 8300000, guid: b8dd1552cd2d91945b0e762dc05c67d9, type: 3}
-    volume: 0.5
+    volume: 0.7
     pitch: 1
     pitchVariation: 0.05
   footsteps:
   - clip: {fileID: 8300000, guid: 505361cff545ee8418c2bba6741afbb4, type: 3}
-    volume: 0.15
+    volume: 0.3
     pitch: 1
     pitchVariation: 0.05
   - clip: {fileID: 8300000, guid: 9e1769ff6f43e144ba50cb7c00f2c6ff, type: 3}
-    volume: 0.15
+    volume: 0.3
     pitch: 1
     pitchVariation: 0.05
   - clip: {fileID: 8300000, guid: f752e3031961c984aad5a4b4b47570f8, type: 3}
-    volume: 0.15
+    volume: 0.3
     pitch: 1
     pitchVariation: 0.05
   jumpLand:
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 505361cff545ee8418c2bba6741afbb4, type: 3}
+    volume: 0.35
     pitch: 1
     pitchVariation: 0.05
 --- !u!4 &8133202081671189556 stripped
