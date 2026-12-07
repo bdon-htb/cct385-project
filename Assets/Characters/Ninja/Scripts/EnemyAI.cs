@@ -9,6 +9,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(CapsuleCollider))]
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(NavMeshAgent))]
+[RequireComponent(typeof(EnemyCombat))]
 public class EnemyAI : MonoBehaviour
 {
     [Header("Patrol")]
@@ -22,6 +23,9 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float investigationDuration = 5f;
 
     [SerializeField] private float investigationFieldOfView = 45f;
+
+    [Header("Combat")]
+    [SerializeField] private float staggerDuration = 0.5f;
 
     private float defaultFieldOfView;
 
@@ -38,6 +42,7 @@ public class EnemyAI : MonoBehaviour
     private EnemyMovement enemyMovement;
     private EnemyAnimation enemyAnimation;
     private Perception enemyPerception;
+    private EnemyCombat enemyCombat;
     private Health health;
     private Ragdoll ragdoll;
     private CapsuleCollider rootCollider;
@@ -58,6 +63,8 @@ public class EnemyAI : MonoBehaviour
     // Investigate
     private Vector3 investigationPosition;
     private float investigationTimer;
+    // Combat
+    private float staggerTimer;
 
     public EnemyState State => state;
 
@@ -73,6 +80,7 @@ public class EnemyAI : MonoBehaviour
         enemyMovement = GetComponent<EnemyMovement>();
         enemyAnimation = GetComponent<EnemyAnimation>();
         enemyPerception = GetComponent<Perception>();
+        enemyCombat = GetComponent<EnemyCombat>();
         health = GetComponent<Health>();
         ragdoll = GetComponent<Ragdoll>();
         rootCollider = GetComponent<CapsuleCollider>();
@@ -87,11 +95,13 @@ public class EnemyAI : MonoBehaviour
     private void OnEnable()
     {
         health.OnDeath += HandleDeath;
+        health.OnDamageTaken += HandleDamageTaken;
     }
 
     private void OnDisable()
     {
         health.OnDeath -= HandleDeath;
+        health.OnDamageTaken -= HandleDamageTaken;
     }
 
     private void Start()
@@ -101,6 +111,19 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        if (state == EnemyState.Dead)
+            return;
+
+        if (staggerTimer > 0f)
+        {
+            staggerTimer -= Time.deltaTime;
+
+            if (staggerTimer <= 0f)
+                ResumeBehaviour();
+
+            return;
+        }
+
         switch (state)
         {
             case EnemyState.Patrol:
@@ -113,6 +136,32 @@ public class EnemyAI : MonoBehaviour
 
             case EnemyState.Chase:
                 HandleChase();
+                break;
+
+            case EnemyState.Attack:
+                HandleAttack();
+                break;
+        }
+    }
+
+    private void ResumeBehaviour()
+    {
+        switch (state)
+        {
+            case EnemyState.Patrol:
+                MoveToCurrentWaypoint();
+                break;
+
+            case EnemyState.Chase:
+                enemyMovement.RunTo(lastKnownPlayerPosition);
+                break;
+
+            case EnemyState.Investigate:
+                if (investigationTimer == 0f)
+                    enemyMovement.WalkTo(investigationPosition);
+                else
+                    enemyAnimation.StartLookAround();
+
                 break;
         }
     }
@@ -141,6 +190,11 @@ public class EnemyAI : MonoBehaviour
                 enemyPerception.UseEyeDirection = false;
                 enemyPerception.FieldOfView = defaultFieldOfView;
                 break;
+
+            case EnemyState.Attack:
+                enemyCombat.CancelAttack();
+                enemyAnimation.SetFightingStance(false);
+                break;
         }
 
         state = newState;
@@ -158,6 +212,11 @@ public class EnemyAI : MonoBehaviour
 
             case EnemyState.Investigate:
                 enemyMovement.WalkTo(investigationPosition);
+                break;
+
+            case EnemyState.Attack:
+                enemyMovement.Stop();
+                enemyAnimation.SetFightingStance(true);
                 break;
 
             case EnemyState.Dead:
@@ -210,6 +269,12 @@ public class EnemyAI : MonoBehaviour
         {
             loseSightTimer = 0f;
             lastKnownPlayerPosition = player.position;
+
+            if (enemyCombat.IsInRange(player))
+            {
+                ChangeState(EnemyState.Attack);
+                return;
+            }
 
             enemyMovement.RunTo(lastKnownPlayerPosition);
         }
@@ -286,5 +351,45 @@ public class EnemyAI : MonoBehaviour
     {
         currentWaypointIndex =
             (currentWaypointIndex + 1) % waypoints.Length;
+    }
+
+    private void HandleDamageTaken()
+    {
+        staggerTimer = staggerDuration;
+
+        enemyMovement.Stop();
+        enemyCombat.CancelAttack();
+        enemyAnimation.PlayHitReaction();
+    }
+
+    private void HandleAttack()
+    {
+        if (enemyCombat.IsAttacking)
+            return;
+
+        if (!enemyCombat.IsInRange(player) ||
+            !enemyPerception.CanSee(player))
+        {
+            EnterChase();
+            return;
+        }
+
+        Vector3 direction = player.position - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                Quaternion.LookRotation(direction),
+                720f * Time.deltaTime
+            );
+        }
+
+        if (enemyCombat.CanAttack &&
+            enemyCombat.IsFacingTarget(player))
+        {
+            enemyCombat.Attack(player);
+        }
     }
 }

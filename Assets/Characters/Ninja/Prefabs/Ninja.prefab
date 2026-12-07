@@ -901,7 +901,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1082271958561512970, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       propertyPath: m_Layer
-      value: 10
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 1339101018200438765, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       propertyPath: m_Layer
@@ -2122,7 +2122,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623f4eae99626ad4ba20a3ba6507b28f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 100
+  maxHealth: 2
 --- !u!136 &5790432573858192393
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2215,6 +2215,7 @@ MonoBehaviour:
   loseSightTime: 3
   investigationDuration: 5
   investigationFieldOfView: 45
+  staggerDuration: 0.5
 --- !u!114 &2518428541523434615
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -3,10 +3,11 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class ArrowProjectile : MonoBehaviour
 {
-    [SerializeField, Min(1)] private int damage = 50;
+    [SerializeField, Min(1)] private int damage = 1;
     [SerializeField] private float embedDepth = 0.15f;
     [SerializeField] private SoundEffect[] impactSFX;
     [SerializeField] private GameObject impactEffectPrefab;
+    [SerializeField, Min(0f)] private float deathImpulse = 5f;
 
     [Header("Required References")]
     [SerializeField] private Transform arrowTip;
@@ -59,17 +60,31 @@ public class ArrowProjectile : MonoBehaviour
 
         Health health = collision.collider.GetComponentInParent<Health>();
 
-        if (health != null)
+        if (health != null && !health.IsDead)
         {
+            Vector3 impactDirection = rigidBody.linearVelocity.normalized;
+
             health.TakeDamage(damage);
+
+            if (health.IsDead)
+            {
+                Rigidbody hitBody = collision.collider.attachedRigidbody;
+
+                if (hitBody != null && !hitBody.isKinematic)
+                {
+                    hitBody.AddForceAtPosition(
+                        impactDirection * deathImpulse,
+                        contact.point,
+                        ForceMode.Impulse
+                    );
+                }
+            }
         }
 
         if (collision.collider.TryGetComponent(out ArcheryTarget target))
         {
             target.OnArrowHit(contact.point, firedFrom);
         }
-
-        Debug.Log($"Arrow hit: {collision.collider.gameObject.name}");
 
         if (impactEffectPrefab != null)
         {

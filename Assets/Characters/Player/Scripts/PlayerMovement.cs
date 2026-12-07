@@ -29,6 +29,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float walkRotationSpeed = 5f;
     [SerializeField] private float sprintRotationSpeed = 10f;
     [SerializeField] private float jumpForce = 6f;
+    [SerializeField] private float pushForce = 15f;
 
     [Header("Audio Properties")]
     [SerializeField] private float footstepDistance = 1.5f;
@@ -101,6 +102,32 @@ public class PlayerMovement : MonoBehaviour
         jumpAction.Disable();
     }
 
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody body = hit.collider.attachedRigidbody;
+
+        if (body == null || body.isKinematic)
+            return;
+
+        if (hit.gameObject.layer != LayerMask.NameToLayer("Ragdoll"))
+            return;
+
+        // Don't push objects we're standing on.
+        if (hit.moveDirection.y < -0.3f)
+            return;
+
+        Vector3 pushDirection = new Vector3(
+            hit.moveDirection.x,
+            0f,
+            hit.moveDirection.z
+        );
+
+        body.AddForceAtPosition(
+            pushDirection * pushForce,
+            hit.point,
+            ForceMode.Force
+        );
+    }
 
     private void Start()
     {

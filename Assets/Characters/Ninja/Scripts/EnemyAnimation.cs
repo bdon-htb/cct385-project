@@ -39,4 +39,24 @@ public class EnemyAnimation : MonoBehaviour
     {
         animator.SetBool("IsLookingAround", false);
     }
+
+    public void PlayHitReaction()
+    {
+        animator.ResetTrigger("Attack1");
+        animator.ResetTrigger("Attack2");
+        animator.ResetTrigger("Attack3");
+
+        animator.SetTrigger("HitReaction");
+    }
+
+    public void SetFightingStance(bool active)
+    {
+        animator.SetBool("IsAttacking", active);
+    }
+
+    public void PlayAttack()
+    {
+        int attack = Random.Range(1, 4);
+        animator.SetTrigger($"Attack{attack}");
+    }
 }

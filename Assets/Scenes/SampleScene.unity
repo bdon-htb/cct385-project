@@ -20845,6 +20845,10 @@ PrefabInstance:
       propertyPath: decorativeArrowTransform
       value: 
       objectReference: {fileID: 1354969431}
+    - target: {fileID: 2444778490259672543, guid: 81500f2a11c1a274ba1c10f6a525ac9c, type: 3}
+      propertyPath: pushForce
+      value: 30
+      objectReference: {fileID: 0}
     - target: {fileID: 2837574917317102817, guid: 81500f2a11c1a274ba1c10f6a525ac9c, type: 3}
       propertyPath: cinemachineBrain
       value: 
