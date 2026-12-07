@@ -357,19 +357,20 @@ public class PlayerCamera : MonoBehaviour
 
     public Vector3 GetFireDirection(Vector3 spawnPosition)
     {
-        Transform cameraTransform = isFirstPerson
-            ? firstPersonCameraTransform
-            : thirdPersonCameraTransform;
-        
-        Vector3 targetPoint = cameraTransform.position
-            + cameraTransform.forward * maxAimDistance;
-        
+        Camera camera = cinemachineBrain.OutputCamera;
+
+        Ray ray = camera.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
+        );
+
+        Vector3 targetPoint = ray.GetPoint(maxAimDistance);
+
         if (Physics.Raycast(
-            cameraTransform.position,
-            cameraTransform.forward,
+            ray,
             out RaycastHit hit,
             maxAimDistance,
-            aimMask))
+            aimMask,
+            QueryTriggerInteraction.Ignore))
         {
             targetPoint = hit.point;
         }

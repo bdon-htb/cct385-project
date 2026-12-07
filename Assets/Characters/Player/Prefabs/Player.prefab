@@ -826,7 +826,7 @@ MonoBehaviour:
   zoomInputThreshold: 0.05
   aimMask:
     serializedVersion: 2
-    m_Bits: 55
+    m_Bits: 2561
   maxAimDistance: 100
   playerMeshRenderer: {fileID: 2329256281910900391}
   fpPlayerMeshRenderer: {fileID: 0}
@@ -870,6 +870,7 @@ MonoBehaviour:
   jumpForce: 6
   footstepDistance: 1.25
   sprintFootstepDistance: 3
+  minLandingAirborneTime: 0.3
 --- !u!114 &6126476643755252169
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -999,6 +1000,11 @@ MonoBehaviour:
     pitchVariation: 0.05
   - clip: {fileID: 8300000, guid: f752e3031961c984aad5a4b4b47570f8, type: 3}
     volume: 0.15
+    pitch: 1
+    pitchVariation: 0.05
+  jumpLand:
+    clip: {fileID: 0}
+    volume: 1
     pitch: 1
     pitchVariation: 0.05
 --- !u!4 &8133202081671189556 stripped
