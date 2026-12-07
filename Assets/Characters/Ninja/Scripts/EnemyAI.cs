@@ -3,6 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyMovement))]
 [RequireComponent(typeof(EnemyAnimation))]
 [RequireComponent(typeof(Perception))]
+[RequireComponent(typeof(Health))]
 public class EnemyAI : MonoBehaviour
 {
     [Header("Patrol")]
@@ -32,6 +33,7 @@ public class EnemyAI : MonoBehaviour
     private EnemyMovement enemyMovement;
     private EnemyAnimation enemyAnimation;
     private Perception enemyPerception;
+    private Health health;
 
     private Transform player;
     private EnemyState state = EnemyState.Patrol;
@@ -62,10 +64,21 @@ public class EnemyAI : MonoBehaviour
         enemyMovement = GetComponent<EnemyMovement>();
         enemyAnimation = GetComponent<EnemyAnimation>();
         enemyPerception = GetComponent<Perception>();
+        health = GetComponent<Health>();
 
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
 
         defaultFieldOfView = enemyPerception.FieldOfView;
+    }
+
+    private void OnEnable()
+    {
+        health.OnDeath += HandleDeath;
+    }
+
+    private void OnDisable()
+    {
+        health.OnDeath -= HandleDeath;
     }
 
     private void Start()
@@ -239,6 +252,11 @@ public class EnemyAI : MonoBehaviour
             enemyMovement.WalkTo(CurrentWaypoint.position);
         else
             enemyMovement.Stop();
+    }
+
+    private void HandleDeath()
+    {
+        ChangeState(EnemyState.Dead);
     }
 
     private void AdvanceWaypoint()
