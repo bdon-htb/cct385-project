@@ -16,11 +16,18 @@ public class EnemyMovement : MonoBehaviour
         agent.pathStatus == NavMeshPathStatus.PathComplete &&
         agent.remainingDistance <= agent.stoppingDistance;
 
+    // Partial paths also end: don't wait forever for an unreachable last sighting.
+    public bool HasReachedPathEnd =>
+        !agent.pathPending &&
+        (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance);
+
     public bool IsMoving => agent.velocity.sqrMagnitude > 0.01f;
+    public bool IsSprinting => IsMoving && agent.speed == runSpeed;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        agent.updateRotation = true;
     }
 
     public void WalkTo(Vector3 destination)

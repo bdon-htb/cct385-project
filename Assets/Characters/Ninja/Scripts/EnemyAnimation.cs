@@ -15,7 +15,12 @@ public class EnemyAnimation : MonoBehaviour
 
     private void Update()
     {
-        float moveSpeed = enemyMovement.IsMoving ? 0.5f : 0;
+        float moveSpeed = 0f;
+        
+        if (enemyMovement.IsSprinting)
+            moveSpeed = 1;
+        else if (enemyMovement.IsMoving)
+            moveSpeed = 0.5f;
 
         animator.SetFloat(
             "MoveSpeed",

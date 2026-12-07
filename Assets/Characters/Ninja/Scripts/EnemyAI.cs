@@ -1,10 +1,12 @@
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyMovement))]
+[RequireComponent(typeof(Perception))]
 public class EnemyAI : MonoBehaviour
 {
     [SerializeField] private Transform[] waypoints;
     [SerializeField] private float waypointWaitTime = 2f;
+    [SerializeField] private float loseSightTime = 3f;
 
     public enum EnemyState
     {
@@ -20,7 +22,12 @@ public class EnemyAI : MonoBehaviour
     private float waitTimer;
 
     private EnemyMovement enemyMovement;
+    private Perception enemyPerception;
+
+    private Transform player;
     private EnemyState state = EnemyState.Patrol;
+    private float loseSightTimer;
+    private Vector3 lastKnownPlayerPosition;
 
     public EnemyState State => state;
 
@@ -34,6 +41,9 @@ public class EnemyAI : MonoBehaviour
     private void Awake()
     {
         enemyMovement = GetComponent<EnemyMovement>();
+        enemyPerception = GetComponent<Perception>();
+
+        player = GameObject.FindGameObjectWithTag("Player")?.transform;
     }
 
     private void Start()
@@ -46,13 +56,26 @@ public class EnemyAI : MonoBehaviour
         switch (state)
         {
             case EnemyState.Patrol:
-                Patrol();
+                HandlePatrol();
+                break;
+            case EnemyState.Chase:
+                HandleChase();
                 break;
         }
     }
 
-    private void Patrol()
+    private void HandlePatrol()
     {
+        if (enemyPerception.CanSee(player))
+        {
+            waitTimer = 0f;
+            loseSightTimer = 0f;
+            lastKnownPlayerPosition = player.position;
+            state = EnemyState.Chase;
+            enemyMovement.RunTo(lastKnownPlayerPosition);
+            return;
+        }
+
         if (CurrentWaypoint == null)
             return;
 
@@ -69,10 +92,35 @@ public class EnemyAI : MonoBehaviour
         MoveToCurrentWaypoint();
     }
 
+    private void HandleChase()
+    {
+        if (enemyPerception.CanSee(player))
+        {
+            loseSightTimer = 0f;
+            lastKnownPlayerPosition = player.position;
+            enemyMovement.RunTo(lastKnownPlayerPosition);
+        }
+        else
+        {
+            loseSightTimer += Time.deltaTime;
+
+            if (loseSightTimer >= loseSightTime && enemyMovement.HasReachedPathEnd)
+            {
+                loseSightTimer = 0f;
+                waitTimer = 0f;
+                state = EnemyState.Patrol;
+                MoveToCurrentWaypoint();
+                return;
+            }
+        }
+    }
+
     private void MoveToCurrentWaypoint()
     {
         if (CurrentWaypoint != null)
             enemyMovement.WalkTo(CurrentWaypoint.position);
+        else
+            enemyMovement.Stop();
     }
 
     private void AdvanceWaypoint()
