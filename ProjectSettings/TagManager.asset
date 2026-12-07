@@ -15,8 +15,8 @@ TagManager:
   - Projectile
   - Viewmodel
   - Environment
-  - 
-  - 
+  - Enemy
+  - EnemyHitbox
   - 
   - 
   - 

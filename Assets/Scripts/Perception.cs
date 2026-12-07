@@ -5,7 +5,19 @@ public class Perception : MonoBehaviour
     [SerializeField] private Transform eyes;
     [SerializeField] private float viewDistance = 15f;
     [SerializeField] private float fieldOfView = 90f;
+
     [SerializeField] private LayerMask obstructionMask;
+
+    public bool UseEyeDirection { get; set; }
+
+    public float FieldOfView
+    {
+        get => fieldOfView;
+        set => fieldOfView = Mathf.Clamp(value, 0f, 180f);
+    }
+
+    private Vector3 ViewDirection =>
+        UseEyeDirection ? eyes.forward : transform.forward;
 
     private void OnDrawGizmosSelected()
     {
@@ -13,7 +25,7 @@ public class Perception : MonoBehaviour
             return;
 
         Gizmos.color = Color.green;
-        DrawVisionCone(eyes.position, transform.forward);
+        DrawVisionCone(eyes.position, ViewDirection);
     }
 
     private void DrawVisionCone(Vector3 origin, Vector3 direction)
@@ -63,12 +75,15 @@ public class Perception : MonoBehaviour
             : target.position;
         Vector3 direction = targetPoint - eyes.position;
 
+        // Distance.
         if (direction.sqrMagnitude > viewDistance * viewDistance)
             return false;
 
-        if (Vector3.Angle(transform.forward, direction) > fieldOfView * 0.5f)
+        // FOV
+        if (Vector3.Angle(ViewDirection, direction) > fieldOfView * 0.5f)
             return false;
 
+        // Environment obstructions.
         return !Physics.Linecast(
             eyes.position,
             targetPoint,

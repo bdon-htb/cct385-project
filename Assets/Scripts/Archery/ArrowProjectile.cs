@@ -3,6 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class ArrowProjectile : MonoBehaviour
 {
+    [SerializeField, Min(1)] private int damage = 50;
     [SerializeField] private float embedDepth = 0.15f;
     [SerializeField] private SoundEffect[] impactSFX;
     [SerializeField] private GameObject impactEffectPrefab;
@@ -56,10 +57,19 @@ public class ArrowProjectile : MonoBehaviour
 
         ContactPoint contact = collision.GetContact(0);
 
+        Health health = collision.collider.GetComponentInParent<Health>();
+
+        if (health != null)
+        {
+            health.TakeDamage(damage);
+        }
+
         if (collision.collider.TryGetComponent(out ArcheryTarget target))
         {
             target.OnArrowHit(contact.point, firedFrom);
         }
+
+        Debug.Log($"Arrow hit: {collision.collider.gameObject.name}");
 
         if (impactEffectPrefab != null)
         {
@@ -74,6 +84,8 @@ public class ArrowProjectile : MonoBehaviour
         rigidBody.linearVelocity = Vector3.zero;
         rigidBody.angularVelocity = Vector3.zero;
         rigidBody.isKinematic = true;
+        rigidBody.interpolation = RigidbodyInterpolation.None;
+        rigidBody.detectCollisions = false;
 
         // Disable further collisions.
         foreach (Collider col in GetComponentsInChildren<Collider>())
@@ -88,7 +100,7 @@ public class ArrowProjectile : MonoBehaviour
         transform.position += transform.forward * embedDepth;
 
         // Follow the object if it moves.
-        transform.SetParent(collision.transform, true);
+        transform.SetParent(collision.collider.transform, true);
 
         PlayImpactSound();
     }
@@ -108,9 +120,11 @@ public class ArrowProjectile : MonoBehaviour
         arrowTrail.emitting = false;
         arrowTrail.Clear();
 
-        rigidBody.isKinematic = false;
         rigidBody.linearVelocity = Vector3.zero;
         rigidBody.angularVelocity = Vector3.zero;
+        rigidBody.detectCollisions = true;
+        rigidBody.isKinematic = false;
+        rigidBody.interpolation = RigidbodyInterpolation.Interpolate;
 
         foreach (Collider col in GetComponentsInChildren<Collider>())
         {

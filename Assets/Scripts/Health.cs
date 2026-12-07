@@ -1,0 +1,52 @@
+using System;
+using UnityEngine;
+
+public class Health : MonoBehaviour
+{
+    [SerializeField, Min(1)] private int maxHealth = 100;
+
+    private int value;
+
+    public int Value => value;
+    public int MaxHealth => maxHealth;
+    public bool IsDead => value <= 0;
+    public float NormalizedHealth => (float)value / maxHealth;
+
+    public event Action OnHealthChanged;
+    public event Action OnDeath;
+
+    private void Awake()
+    {
+        value = maxHealth;
+    }
+
+    public void TakeDamage(int amount)
+    {
+        if (IsDead || amount <= 0)
+            return;
+
+        value = Mathf.Max(0, value - amount);
+
+        OnHealthChanged?.Invoke();
+
+        if (IsDead)
+            OnDeath?.Invoke();
+    }
+
+    public void Heal(int amount)
+    {
+        if (IsDead || amount <= 0)
+            return;
+
+        value = Mathf.Min(maxHealth, value + amount);
+
+        OnHealthChanged?.Invoke();
+    }
+
+    public void ResetHealth()
+    {
+        value = maxHealth;
+
+        OnHealthChanged?.Invoke();
+    }
+}

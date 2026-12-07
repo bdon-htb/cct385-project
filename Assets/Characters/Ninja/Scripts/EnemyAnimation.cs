@@ -29,4 +29,14 @@ public class EnemyAnimation : MonoBehaviour
             Time.deltaTime
         );
     }
+
+    public void StartLookAround()
+    {
+        animator.SetBool("IsLookingAround", true);
+    }
+
+    public void StopLookAround()
+    {
+        animator.SetBool("IsLookingAround", false);
+    }
 }

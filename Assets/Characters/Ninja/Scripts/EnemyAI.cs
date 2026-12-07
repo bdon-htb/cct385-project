@@ -1,12 +1,23 @@
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyMovement))]
+[RequireComponent(typeof(EnemyAnimation))]
 [RequireComponent(typeof(Perception))]
 public class EnemyAI : MonoBehaviour
 {
+    [Header("Patrol")]
     [SerializeField] private Transform[] waypoints;
     [SerializeField] private float waypointWaitTime = 2f;
+
+    [Header("Chase")]
     [SerializeField] private float loseSightTime = 3f;
+
+    [Header("Investigate")]
+    [SerializeField] private float investigationDuration = 5f;
+
+    [SerializeField] private float investigationFieldOfView = 45f;
+
+    private float defaultFieldOfView;
 
     public enum EnemyState
     {
@@ -18,16 +29,24 @@ public class EnemyAI : MonoBehaviour
         Dead
     }
 
-    private int currentWaypointIndex;
-    private float waitTimer;
-
     private EnemyMovement enemyMovement;
+    private EnemyAnimation enemyAnimation;
     private Perception enemyPerception;
 
     private Transform player;
     private EnemyState state = EnemyState.Patrol;
+
+    // Patrol
+    private int currentWaypointIndex;
+    private float waitTimer;
+
+    // Chase
     private float loseSightTimer;
     private Vector3 lastKnownPlayerPosition;
+
+    // Investigate
+    private Vector3 investigationPosition;
+    private float investigationTimer;
 
     public EnemyState State => state;
 
@@ -41,9 +60,12 @@ public class EnemyAI : MonoBehaviour
     private void Awake()
     {
         enemyMovement = GetComponent<EnemyMovement>();
+        enemyAnimation = GetComponent<EnemyAnimation>();
         enemyPerception = GetComponent<Perception>();
 
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
+
+        defaultFieldOfView = enemyPerception.FieldOfView;
     }
 
     private void Start()
@@ -58,8 +80,62 @@ public class EnemyAI : MonoBehaviour
             case EnemyState.Patrol:
                 HandlePatrol();
                 break;
+
+            case EnemyState.Investigate:
+                HandleInvestigate();
+                break;
+
             case EnemyState.Chase:
                 HandleChase();
+                break;
+        }
+    }
+
+    private void ChangeState(EnemyState newState)
+    {
+        if (state == newState)
+            return;
+
+        // Exit current state.
+        switch (state)
+        {
+            case EnemyState.Patrol:
+                waitTimer = 0f;
+                break;
+
+            case EnemyState.Chase:
+                loseSightTimer = 0f;
+                break;
+
+            case EnemyState.Investigate:
+                investigationTimer = 0f;
+
+                enemyAnimation.StopLookAround();
+
+                enemyPerception.UseEyeDirection = false;
+                enemyPerception.FieldOfView = defaultFieldOfView;
+                break;
+        }
+
+        state = newState;
+
+        // Enter new state.
+        switch (state)
+        {
+            case EnemyState.Patrol:
+                MoveToCurrentWaypoint();
+                break;
+
+            case EnemyState.Chase:
+                enemyMovement.RunTo(lastKnownPlayerPosition);
+                break;
+
+            case EnemyState.Investigate:
+                enemyMovement.WalkTo(investigationPosition);
+                break;
+
+            case EnemyState.Dead:
+                enemyMovement.Stop();
                 break;
         }
     }
@@ -68,18 +144,11 @@ public class EnemyAI : MonoBehaviour
     {
         if (enemyPerception.CanSee(player))
         {
-            waitTimer = 0f;
-            loseSightTimer = 0f;
-            lastKnownPlayerPosition = player.position;
-            state = EnemyState.Chase;
-            enemyMovement.RunTo(lastKnownPlayerPosition);
+            EnterChase();
             return;
         }
 
-        if (CurrentWaypoint == null)
-            return;
-
-        if (!enemyMovement.HasArrived)
+        if (CurrentWaypoint == null || !enemyMovement.HasArrived)
             return;
 
         waitTimer += Time.deltaTime;
@@ -88,8 +157,15 @@ public class EnemyAI : MonoBehaviour
             return;
 
         waitTimer = 0f;
+
         AdvanceWaypoint();
         MoveToCurrentWaypoint();
+    }
+
+    private void EnterChase()
+    {
+        lastKnownPlayerPosition = player.position;
+        ChangeState(EnemyState.Chase);
     }
 
     private void HandleChase()
@@ -98,20 +174,62 @@ public class EnemyAI : MonoBehaviour
         {
             loseSightTimer = 0f;
             lastKnownPlayerPosition = player.position;
+
             enemyMovement.RunTo(lastKnownPlayerPosition);
         }
         else
         {
             loseSightTimer += Time.deltaTime;
 
-            if (loseSightTimer >= loseSightTime && enemyMovement.HasReachedPathEnd)
+            if (loseSightTimer >= loseSightTime &&
+                enemyMovement.HasReachedPathEnd)
             {
-                loseSightTimer = 0f;
-                waitTimer = 0f;
-                state = EnemyState.Patrol;
-                MoveToCurrentWaypoint();
-                return;
+                EnterInvestigate(lastKnownPlayerPosition);
             }
+        }
+    }
+
+    private void EnterInvestigate(Vector3 position)
+    {
+        investigationPosition = position;
+
+        // Allow an existing investigation to be redirected.
+        if (state == EnemyState.Investigate)
+        {
+            investigationTimer = 0f;
+            enemyMovement.WalkTo(investigationPosition);
+            return;
+        }
+
+        ChangeState(EnemyState.Investigate);
+    }
+
+    private void HandleInvestigate()
+    {
+        if (enemyPerception.CanSee(player))
+        {
+            EnterChase();
+            return;
+        }
+
+        if (!enemyMovement.HasReachedPathEnd)
+            return;
+
+        // Begin searching upon arrival.
+        if (investigationTimer == 0f)
+        {
+            enemyMovement.Stop();
+            enemyAnimation.StartLookAround();
+
+            enemyPerception.UseEyeDirection = true;
+            enemyPerception.FieldOfView = investigationFieldOfView;
+        }
+
+        investigationTimer += Time.deltaTime;
+
+        if (investigationTimer >= investigationDuration)
+        {
+            ChangeState(EnemyState.Patrol);
         }
     }
 
