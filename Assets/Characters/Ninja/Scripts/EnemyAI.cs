@@ -1,9 +1,14 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 [RequireComponent(typeof(EnemyMovement))]
 [RequireComponent(typeof(EnemyAnimation))]
 [RequireComponent(typeof(Perception))]
 [RequireComponent(typeof(Health))]
+[RequireComponent(typeof(Ragdoll))]
+[RequireComponent(typeof(CapsuleCollider))]
+[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(NavMeshAgent))]
 public class EnemyAI : MonoBehaviour
 {
     [Header("Patrol")]
@@ -34,6 +39,10 @@ public class EnemyAI : MonoBehaviour
     private EnemyAnimation enemyAnimation;
     private Perception enemyPerception;
     private Health health;
+    private Ragdoll ragdoll;
+    private CapsuleCollider rootCollider;
+    private Rigidbody rootRigidBody;
+    private NavMeshAgent agent;
 
     private Transform player;
     private EnemyState state = EnemyState.Patrol;
@@ -65,6 +74,10 @@ public class EnemyAI : MonoBehaviour
         enemyAnimation = GetComponent<EnemyAnimation>();
         enemyPerception = GetComponent<Perception>();
         health = GetComponent<Health>();
+        ragdoll = GetComponent<Ragdoll>();
+        rootCollider = GetComponent<CapsuleCollider>();
+        rootRigidBody = GetComponent<Rigidbody>();
+        agent = GetComponent<NavMeshAgent>();
 
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
 
@@ -149,6 +162,16 @@ public class EnemyAI : MonoBehaviour
 
             case EnemyState.Dead:
                 enemyMovement.Stop();
+                enemyAnimation.enabled = false;
+
+                agent.enabled = false;
+                rootCollider.enabled = false;
+
+                rootRigidBody.isKinematic = true;
+                rootRigidBody.useGravity = false;
+                rootRigidBody.detectCollisions = false;
+
+                ragdoll.SetActive(true);
                 break;
         }
     }
