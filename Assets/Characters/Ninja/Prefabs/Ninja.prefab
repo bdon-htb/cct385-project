@@ -1089,6 +1089,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 764174345857842400}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5521107188072552684}
     - targetCorrespondingSourceObject: {fileID: 1082271958561512970, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7625954791213368140}
@@ -2212,8 +2215,11 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   waypointWaitTime: 3
-  loseSightTime: 3
+  loseSightTime: 0.75
   investigationDuration: 5
+  patrolFieldOfView: 90
+  chaseFieldOfView: 180
+  investigationTravelFieldOfView: 120
   investigationFieldOfView: 45
   staggerDuration: 0.5
 --- !u!114 &2518428541523434615
@@ -2274,6 +2280,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ragdoll
   animator: {fileID: 4547352556503134901}
   skeletonRoot: {fileID: 2714279790141425755}
+--- !u!114 &5521107188072552684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7111339352669090421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aeadae8453d3236469e0cb8e64ed8b22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyCombat
+  damage: 1
+  attackRange: 1.5
+  attackCooldown: 0.5
+  attackAngle: 60
 --- !u!4 &7350109664437561688 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 608321761475470972, guid: fb9776c17d14b6042a98a46962148da5, type: 3}

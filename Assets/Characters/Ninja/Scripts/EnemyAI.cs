@@ -17,17 +17,19 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float waypointWaitTime = 2f;
 
     [Header("Chase")]
-    [SerializeField] private float loseSightTime = 3f;
+    [SerializeField] private float loseSightTime = 0.75f;
 
     [Header("Investigate")]
     [SerializeField] private float investigationDuration = 5f;
 
+    [Header("Field of View")]
+    [SerializeField] private float patrolFieldOfView = 90f;
+    [SerializeField] private float chaseFieldOfView = 180f;
+    [SerializeField] private float investigationTravelFieldOfView = 120f;
     [SerializeField] private float investigationFieldOfView = 45f;
 
     [Header("Combat")]
     [SerializeField] private float staggerDuration = 0.5f;
-
-    private float defaultFieldOfView;
 
     public enum EnemyState
     {
@@ -92,7 +94,7 @@ public class EnemyAI : MonoBehaviour
         if (player != null)
             playerHealth = player.GetComponent<Health>();
 
-        defaultFieldOfView = enemyPerception.FieldOfView;
+        SetPerception(patrolFieldOfView, false);
     }
 
     private void OnEnable()
@@ -202,8 +204,6 @@ public class EnemyAI : MonoBehaviour
 
                 enemyAnimation.StopLookAround();
 
-                enemyPerception.UseEyeDirection = false;
-                enemyPerception.FieldOfView = defaultFieldOfView;
                 break;
 
             case EnemyState.Attack:
@@ -218,23 +218,28 @@ public class EnemyAI : MonoBehaviour
         switch (state)
         {
             case EnemyState.Patrol:
+                SetPerception(patrolFieldOfView, false);
                 MoveToCurrentWaypoint();
                 break;
 
             case EnemyState.Chase:
+                SetPerception(chaseFieldOfView, false);
                 enemyMovement.RunTo(lastKnownPlayerPosition);
                 break;
 
             case EnemyState.Investigate:
+                SetPerception(investigationTravelFieldOfView, false);
                 enemyMovement.WalkTo(investigationPosition);
                 break;
 
             case EnemyState.Attack:
+                SetPerception(chaseFieldOfView, false);
                 enemyMovement.Stop();
                 enemyAnimation.SetFightingStance(true);
                 break;
 
             case EnemyState.Dead:
+                SetPerception(patrolFieldOfView, false);
                 enemyMovement.Stop();
                 enemyAnimation.enabled = false;
 
@@ -297,8 +302,7 @@ public class EnemyAI : MonoBehaviour
         {
             loseSightTimer += Time.deltaTime;
 
-            if (loseSightTimer >= loseSightTime &&
-                enemyMovement.HasReachedPathEnd)
+            if (loseSightTimer >= loseSightTime)
             {
                 EnterInvestigate(lastKnownPlayerPosition);
             }
@@ -313,6 +317,8 @@ public class EnemyAI : MonoBehaviour
         if (state == EnemyState.Investigate)
         {
             investigationTimer = 0f;
+            enemyAnimation.StopLookAround();
+            SetPerception(investigationTravelFieldOfView, false);
             enemyMovement.WalkTo(investigationPosition);
             return;
         }
@@ -337,8 +343,7 @@ public class EnemyAI : MonoBehaviour
             enemyMovement.Stop();
             enemyAnimation.StartLookAround();
 
-            enemyPerception.UseEyeDirection = true;
-            enemyPerception.FieldOfView = investigationFieldOfView;
+            SetPerception(investigationFieldOfView, true);
         }
 
         investigationTimer += Time.deltaTime;
@@ -347,6 +352,12 @@ public class EnemyAI : MonoBehaviour
         {
             ChangeState(EnemyState.Patrol);
         }
+    }
+
+    private void SetPerception(float fieldOfView, bool useEyeDirection)
+    {
+        enemyPerception.FieldOfView = fieldOfView;
+        enemyPerception.UseEyeDirection = useEyeDirection;
     }
 
     private void MoveToCurrentWaypoint()
@@ -379,13 +390,16 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleAttack()
     {
+        bool canSeePlayer = enemyPerception.CanSee(player);
+        if (canSeePlayer)
+            lastKnownPlayerPosition = player.position;
+
         if (enemyCombat.IsAttacking)
             return;
 
-        if (!enemyCombat.IsInRange(player) ||
-            !enemyPerception.CanSee(player))
+        if (!enemyCombat.IsInRange(player) || !canSeePlayer)
         {
-            EnterChase();
+            ChangeState(EnemyState.Chase);
             return;
         }
 
