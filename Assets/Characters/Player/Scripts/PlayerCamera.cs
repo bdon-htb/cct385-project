@@ -18,6 +18,8 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] private float zoomInputThreshold = 0.05f;
     [SerializeField] private LayerMask aimMask;
     [SerializeField] private float maxAimDistance = 100f;
+    [SerializeField, Range(0f, 1f)]
+    private float deathCameraZoom = 0.75f;
 
     [Header("Required References")]
     [SerializeField] private SkinnedMeshRenderer playerMeshRenderer;
@@ -56,6 +58,7 @@ public class PlayerCamera : MonoBehaviour
     private bool isChangingPerspective;
     private Vector3 resetCameraForward;
     private Vector3 resetCameraRight;
+    private bool perspectiveLocked;
 
     private bool IsThirdPersonCameraFullyZoomedIn =>
         Mathf.Approximately(
@@ -224,6 +227,9 @@ public class PlayerCamera : MonoBehaviour
 
     private void ToggleCameraPerspective()
     {
+        if (perspectiveLocked)
+            return;
+
         SetCameraPerspective(!isFirstPerson);
     }
 
@@ -376,5 +382,27 @@ public class PlayerCamera : MonoBehaviour
         }
 
         return (targetPoint - spawnPosition).normalized;
+    }
+
+    public void ForceThirdPerson()
+    {
+        perspectiveLocked = true;
+        isResettingCamera = false;
+
+        if (isFirstPerson)
+            SetCameraPerspective(false);
+
+        thirdPersonOrbitalFollow.RadialAxis.Value =
+            Mathf.Lerp(
+                thirdPersonOrbitalFollow.RadialAxis.Range.x,
+                thirdPersonOrbitalFollow.RadialAxis.Range.y,
+                deathCameraZoom
+            );
+    }
+
+    public void HideBow()
+    {
+        fpBowMeshRenderer.enabled = false;
+        tpBowMeshRenderer.enabled = false;
     }
 }

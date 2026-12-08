@@ -50,6 +50,7 @@ public class EnemyAI : MonoBehaviour
     private NavMeshAgent agent;
 
     private Transform player;
+    private Health playerHealth;
     private EnemyState state = EnemyState.Patrol;
 
     // Patrol
@@ -88,6 +89,8 @@ public class EnemyAI : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
 
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
+        if (player != null)
+            playerHealth = player.GetComponent<Health>();
 
         defaultFieldOfView = enemyPerception.FieldOfView;
     }
@@ -113,6 +116,14 @@ public class EnemyAI : MonoBehaviour
     {
         if (state == EnemyState.Dead)
             return;
+
+        if (playerHealth != null && playerHealth.IsDead)
+        {
+            if (state != EnemyState.Patrol)
+                ChangeState(EnemyState.Patrol);
+
+            return;
+        }
 
         if (staggerTimer > 0f)
         {

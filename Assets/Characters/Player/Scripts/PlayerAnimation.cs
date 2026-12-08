@@ -198,6 +198,12 @@ public class PlayerAnimation : MonoBehaviour
         animator.SetTrigger("HitReaction");
     }
 
+    public void PlayDeath()
+    {
+        animator.ResetTrigger("HitReaction");
+        animator.SetTrigger("Death");
+    }
+
     private void UpdateBowAttachment()
     {
         AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
