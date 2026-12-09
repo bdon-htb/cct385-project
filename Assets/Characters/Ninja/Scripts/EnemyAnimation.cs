@@ -59,4 +59,19 @@ public class EnemyAnimation : MonoBehaviour
         int attack = Random.Range(1, 4);
         animator.SetTrigger($"Attack{attack}");
     }
+
+    public void StartJump()
+    {
+        animator.SetTrigger("Jump");
+    }
+
+    public void SetAirborne(bool airborne)
+    {
+        animator.SetBool("IsAirborne", airborne);
+    }
+
+    public void Land()
+    {
+        SetAirborne(false);
+    }
 }

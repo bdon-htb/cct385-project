@@ -34,7 +34,6 @@ public class EnemyAI : MonoBehaviour
     public enum EnemyState
     {
         Patrol,
-        Alert,
         Investigate,
         Chase,
         Attack,
@@ -68,6 +67,8 @@ public class EnemyAI : MonoBehaviour
     private float investigationTimer;
     // Combat
     private float staggerTimer;
+
+    private bool pendingHitReaction;
 
     public EnemyState State => state;
 
@@ -118,6 +119,16 @@ public class EnemyAI : MonoBehaviour
     {
         if (state == EnemyState.Dead)
             return;
+
+        if (enemyMovement.IsJumping)
+            return;
+
+        if (pendingHitReaction)
+        {
+            pendingHitReaction = false;
+            HandleDamageTaken();
+            return;
+        }
 
         if (playerHealth != null && playerHealth.IsDead)
         {
@@ -240,6 +251,7 @@ public class EnemyAI : MonoBehaviour
 
             case EnemyState.Dead:
                 SetPerception(patrolFieldOfView, false);
+                enemyMovement.CancelJump();
                 enemyMovement.Stop();
                 enemyAnimation.enabled = false;
 
@@ -381,6 +393,12 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleDamageTaken()
     {
+        if (enemyMovement.IsJumping)
+        {
+            pendingHitReaction = true;
+            return;
+        }
+
         staggerTimer = staggerDuration;
 
         enemyMovement.Stop();
