@@ -9,6 +9,7 @@ public class ArrowProjectile : MonoBehaviour
     [SerializeField] private GameObject impactEffectPrefab;
     [SerializeField, Min(0f)] private float deathImpulse = 5f;
     [SerializeField, Min(0f)] private float impactNoiseRadius = 8f;
+    [SerializeField, Min(1)] private int headshotMultiplier = 2;
 
     [Header("Flight Noise")]
     [SerializeField, Min(0f)] private float flightNoiseRadius = 2f;
@@ -79,7 +80,13 @@ public class ArrowProjectile : MonoBehaviour
         {
             Vector3 impactDirection = rigidBody.linearVelocity.normalized;
 
-            health.TakeDamage(damage, impactDirection);
+            bool isHeadshot = collision.collider.CompareTag("Headshot");
+
+            int finalDamage = isHeadshot
+                ? damage * headshotMultiplier
+                : damage;
+
+            health.TakeDamage(finalDamage, impactDirection);
 
             if (health.IsDead)
             {

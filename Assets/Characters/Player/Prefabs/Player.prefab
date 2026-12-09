@@ -1994,6 +1994,9 @@ MonoBehaviour:
   arrowPool: {fileID: 0}
   decorativeArrowTransform: {fileID: 0}
   bowPosition: {fileID: 4493719727128782589}
+  predictionMask:
+    serializedVersion: 2
+    m_Bits: 2561
 --- !u!114 &4493719727128782589
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2047,6 +2050,11 @@ MonoBehaviour:
   bowRelease:
     clip: {fileID: 8300000, guid: b8dd1552cd2d91945b0e762dc05c67d9, type: 3}
     volume: 0.7
+    pitch: 1
+    pitchVariation: 0.05
+  kyudoRelease:
+    clip: {fileID: 8300000, guid: 18127e9d85b2e6d46bf9a510498f2b17, type: 3}
+    volume: 0.25
     pitch: 1
     pitchVariation: 0.05
   footsteps:

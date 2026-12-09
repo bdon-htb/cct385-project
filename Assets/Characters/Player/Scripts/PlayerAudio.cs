@@ -9,6 +9,7 @@ public class PlayerAudio : MonoBehaviour
     [Header("Archery")]
     [SerializeField] private SoundEffect bowDraw;
     [SerializeField] private SoundEffect bowRelease;
+    [SerializeField] private SoundEffect kyudoRelease;
 
     [Header("Movement")]
     [SerializeField] private SoundEffect[] footsteps;
@@ -19,6 +20,7 @@ public class PlayerAudio : MonoBehaviour
         bowDraw.Initialize(audioSource);
         bowRelease.Initialize(audioSource);
         jumpLand.Initialize(audioSource);
+        kyudoRelease.Initialize(audioSource);
 
         foreach (SoundEffect sfx in footsteps)
         {
@@ -31,9 +33,12 @@ public class PlayerAudio : MonoBehaviour
         bowDraw.PlaySound();
     }
 
-    public void PlayBowRelease()
+    public void PlayBowRelease(bool headshot = false)
     {
-        bowRelease.PlaySound();
+        if (headshot)
+            kyudoRelease.PlaySound();
+        else
+            bowRelease.PlaySound();
     }
 
     public void PlayFootstep()

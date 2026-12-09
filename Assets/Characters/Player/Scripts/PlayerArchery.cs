@@ -21,6 +21,8 @@ public class PlayerArchery : MonoBehaviour
     [SerializeField] private ArrowPool arrowPool;
     [SerializeField] private Transform decorativeArrowTransform;
     [SerializeField] private PlayerBowPosition bowPosition;
+    [Header("Shot Prediction")]
+    [SerializeField] private LayerMask predictionMask;
 
     private float chargeTime;
     private float releaseSpeed;
@@ -195,7 +197,6 @@ public class PlayerArchery : MonoBehaviour
     {
         fpArrowMeshRenderer.enabled = false;
         bowString.Release();
-        playerAudio.PlayBowRelease();
         FireArrow();
     }
 
@@ -203,6 +204,13 @@ public class PlayerArchery : MonoBehaviour
     {
         Vector3 spawnPosition = decorativeArrowTransform.position;
         Vector3 fireDirection = playerCamera.GetFireDirection(spawnPosition);
+
+        bool predictedHeadshot = PredictHeadshot(
+            spawnPosition,
+            fireDirection.normalized * releaseSpeed
+        );
+
+        playerAudio.PlayBowRelease(predictedHeadshot);
 
         ArrowProjectile arrow = arrowPool.GetArrow(
             spawnPosition,
@@ -257,5 +265,39 @@ public class PlayerArchery : MonoBehaviour
             bowPosition.SetHeldPosition(true);
         else
             bowPosition.SetUnequippedPosition(true);
+    }
+
+    private bool PredictHeadshot(Vector3 position, Vector3 velocity)
+    {
+        const float timeStep = 0.025f;
+        const float maxTime = 3f;
+
+        Vector3 previousPosition = position;
+
+        for (float t = timeStep; t <= maxTime; t += timeStep)
+        {
+            Vector3 nextPosition =
+                position +
+                velocity * t +
+                0.5f * Physics.gravity * t * t;
+
+            if (Physics.Linecast(
+                previousPosition,
+                nextPosition,
+                out RaycastHit hit,
+                predictionMask,
+                QueryTriggerInteraction.Ignore))
+            {
+                Health health = hit.collider.GetComponentInParent<Health>();
+
+                return hit.collider.CompareTag("Headshot") &&
+                       health != null &&
+                       !health.IsDead;
+            }
+
+            previousPosition = nextPosition;
+        }
+
+        return false;
     }
 }
