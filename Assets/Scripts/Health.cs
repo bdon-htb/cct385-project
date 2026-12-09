@@ -12,7 +12,7 @@ public class Health : MonoBehaviour
     public bool IsDead => value <= 0;
     public float NormalizedHealth => (float)value / maxHealth;
 
-    public event Action OnDamageTaken;
+    public event Action<Vector3> OnDamageTaken;
     public event Action OnHealthChanged;
     public event Action OnDeath;
 
@@ -21,7 +21,7 @@ public class Health : MonoBehaviour
         value = maxHealth;
     }
 
-    public void TakeDamage(int amount)
+    public void TakeDamage(int amount, Vector3 direction = default)
     {
         if (IsDead || amount <= 0)
             return;
@@ -33,7 +33,7 @@ public class Health : MonoBehaviour
         if (IsDead)
             OnDeath?.Invoke();
         else
-            OnDamageTaken?.Invoke();
+            OnDamageTaken?.Invoke(direction);
     }
 
     public void Heal(int amount)

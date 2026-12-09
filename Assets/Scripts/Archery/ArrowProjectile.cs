@@ -8,6 +8,11 @@ public class ArrowProjectile : MonoBehaviour
     [SerializeField] private SoundEffect[] impactSFX;
     [SerializeField] private GameObject impactEffectPrefab;
     [SerializeField, Min(0f)] private float deathImpulse = 5f;
+    [SerializeField, Min(0f)] private float impactNoiseRadius = 8f;
+
+    [Header("Flight Noise")]
+    [SerializeField, Min(0f)] private float flightNoiseRadius = 2f;
+    [SerializeField, Min(0.01f)] private float flightNoiseInterval = 0.05f;
 
     [Header("Required References")]
     [SerializeField] private Transform arrowTip;
@@ -17,6 +22,7 @@ public class ArrowProjectile : MonoBehaviour
     private Rigidbody rigidBody;
     private bool isEmbedded;
     private Vector3 firedFrom;
+    private float flightNoiseTimer;
 
     private void Awake()
     {
@@ -42,8 +48,15 @@ public class ArrowProjectile : MonoBehaviour
         if (rigidBody.linearVelocity.sqrMagnitude > 0.01f)
         {
             rigidBody.MoveRotation(
-                Quaternion.LookRotation(rigidBody.linearVelocity)
-            );
+                Quaternion.LookRotation(rigidBody.linearVelocity));
+
+            flightNoiseTimer += Time.fixedDeltaTime;
+
+            if (flightNoiseTimer >= flightNoiseInterval)
+            {
+                flightNoiseTimer = 0f;
+                NoiseSystem.Emit(transform.position, flightNoiseRadius);
+            }
         }
     }
 
@@ -58,13 +71,15 @@ public class ArrowProjectile : MonoBehaviour
 
         ContactPoint contact = collision.GetContact(0);
 
+        NoiseSystem.Emit(contact.point, impactNoiseRadius);
+
         Health health = collision.collider.GetComponentInParent<Health>();
 
         if (health != null && !health.IsDead)
         {
             Vector3 impactDirection = rigidBody.linearVelocity.normalized;
 
-            health.TakeDamage(damage);
+            health.TakeDamage(damage, impactDirection);
 
             if (health.IsDead)
             {
@@ -134,6 +149,8 @@ public class ArrowProjectile : MonoBehaviour
 
         arrowTrail.emitting = false;
         arrowTrail.Clear();
+
+        flightNoiseTimer = 0f;
 
         rigidBody.linearVelocity = Vector3.zero;
         rigidBody.angularVelocity = Vector3.zero;

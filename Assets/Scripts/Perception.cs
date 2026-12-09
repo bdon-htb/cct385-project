@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Perception : MonoBehaviour
@@ -7,6 +8,9 @@ public class Perception : MonoBehaviour
     [SerializeField] private float fieldOfView = 90f;
 
     [SerializeField] private LayerMask obstructionMask;
+    [SerializeField, Min(0f)] private float hearingMultiplier = 1f;
+
+    public event Action<Vector3> OnNoiseHeard;
 
     public bool UseEyeDirection { get; set; }
 
@@ -26,6 +30,27 @@ public class Perception : MonoBehaviour
 
         Gizmos.color = Color.green;
         DrawVisionCone(eyes.position, ViewDirection);
+    }
+
+    private void OnEnable()
+    {
+        NoiseSystem.OnNoise += HandleNoise;
+    }
+
+    private void OnDisable()
+    {
+        NoiseSystem.OnNoise -= HandleNoise;
+    }
+
+    private void HandleNoise(Vector3 position, float radius)
+    {
+        float hearingRadius = radius * hearingMultiplier;
+
+        if ((position - transform.position).sqrMagnitude >
+            hearingRadius * hearingRadius)
+            return;
+
+        OnNoiseHeard?.Invoke(position);
     }
 
     private void DrawVisionCone(Vector3 origin, Vector3 direction)

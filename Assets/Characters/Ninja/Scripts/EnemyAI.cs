@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -21,6 +22,8 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Investigate")]
     [SerializeField] private float investigationDuration = 5f;
+    [SerializeField, Min(0f)]
+    private float damageInvestigationDistance = 10f;
 
     [Header("Field of View")]
     [SerializeField] private float patrolFieldOfView = 90f;
@@ -30,6 +33,9 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Combat")]
     [SerializeField] private float staggerDuration = 0.5f;
+
+    [Header("Alert")]
+    [SerializeField, Min(0f)] private float alertRadius = 10f;
 
     public enum EnemyState
     {
@@ -69,6 +75,9 @@ public class EnemyAI : MonoBehaviour
     private float staggerTimer;
 
     private bool pendingHitReaction;
+    private Vector3 pendingDamageDirection;
+
+    private static event Action<Vector3, Vector3, float> OnAlert;
 
     public EnemyState State => state;
 
@@ -102,12 +111,20 @@ public class EnemyAI : MonoBehaviour
     {
         health.OnDeath += HandleDeath;
         health.OnDamageTaken += HandleDamageTaken;
+
+        enemyPerception.OnNoiseHeard += HandleNoiseHeard;
+
+        OnAlert += HandleAlert;
     }
 
     private void OnDisable()
     {
         health.OnDeath -= HandleDeath;
         health.OnDamageTaken -= HandleDamageTaken;
+
+        enemyPerception.OnNoiseHeard -= HandleNoiseHeard;
+
+        OnAlert -= HandleAlert;
     }
 
     private void Start()
@@ -126,7 +143,7 @@ public class EnemyAI : MonoBehaviour
         if (pendingHitReaction)
         {
             pendingHitReaction = false;
-            HandleDamageTaken();
+            HandleDamageTaken(pendingDamageDirection);
             return;
         }
 
@@ -291,8 +308,18 @@ public class EnemyAI : MonoBehaviour
 
     private void EnterChase()
     {
+        if (state == EnemyState.Chase)
+            return;
+
         lastKnownPlayerPosition = player.position;
+
         ChangeState(EnemyState.Chase);
+
+        OnAlert?.Invoke(
+            transform.position,
+            lastKnownPlayerPosition,
+            alertRadius
+        );
     }
 
     private void HandleChase()
@@ -391,12 +418,39 @@ public class EnemyAI : MonoBehaviour
             (currentWaypointIndex + 1) % waypoints.Length;
     }
 
-    private void HandleDamageTaken()
+    private void HandleDamageTaken(Vector3 direction)
     {
         if (enemyMovement.IsJumping)
         {
             pendingHitReaction = true;
+            pendingDamageDirection = direction;
             return;
+        }
+
+        if (state == EnemyState.Patrol ||
+            state == EnemyState.Investigate)
+        {
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                Vector3 sourceDirection = -direction.normalized;
+
+                Vector3 investigationTarget =
+                    transform.position +
+                    sourceDirection * damageInvestigationDistance;
+
+                if (NavMesh.SamplePosition(
+                    investigationTarget,
+                    out NavMeshHit hit,
+                    3f,
+                    NavMesh.AllAreas))
+                {
+                    investigationTarget = hit.position;
+                }
+
+                EnterInvestigate(investigationTarget);
+            }
         }
 
         staggerTimer = staggerDuration;
@@ -438,5 +492,42 @@ public class EnemyAI : MonoBehaviour
         {
             enemyCombat.Attack(player);
         }
+    }
+
+    private void HandleNoiseHeard(Vector3 position)
+    {
+        if (enemyMovement.IsJumping || staggerTimer > 0f)
+            return;
+
+        switch (state)
+        {
+            case EnemyState.Patrol:
+            case EnemyState.Investigate:
+                EnterInvestigate(position);
+                break;
+        }
+    }
+
+    private void HandleAlert(
+        Vector3 origin,
+        Vector3 targetPosition,
+        float radius)
+    {
+        if (state == EnemyState.Dead ||
+            state == EnemyState.Chase ||
+            state == EnemyState.Attack ||
+            enemyMovement.IsJumping)
+            return;
+
+        if ((origin - transform.position).sqrMagnitude >
+            radius * radius)
+            return;
+
+        lastKnownPlayerPosition = targetPosition;
+
+        ChangeState(EnemyState.Chase);
+
+        if (staggerTimer > 0f)
+            enemyMovement.Stop();
     }
 }

@@ -705,7 +705,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5908875
+      value: -14.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -713,7 +713,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -2.1584294
+      value: -15.62
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fb9776c17d14b6042a98a46962148da5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2217,6 +2217,7 @@ MonoBehaviour:
   waypointWaitTime: 3
   loseSightTime: 0.75
   investigationDuration: 5
+  damageInvestigationDistance: 10
   patrolFieldOfView: 90
   chaseFieldOfView: 180
   investigationTravelFieldOfView: 120
@@ -2236,6 +2237,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   walkSpeed: 2
   runSpeed: 5
+  jumpHeight: 1.5
+  jumpDuration: 0.9
 --- !u!114 &6129248898634410649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2266,6 +2269,7 @@ MonoBehaviour:
   obstructionMask:
     serializedVersion: 2
     m_Bits: 512
+  hearingMultiplier: 1
 --- !u!114 &764174345857842400
 MonoBehaviour:
   m_ObjectHideFlags: 0

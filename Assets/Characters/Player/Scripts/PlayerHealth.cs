@@ -45,7 +45,7 @@ public class PlayerHealth : MonoBehaviour
         health.OnDeath -= HandleDeath;
     }
 
-    private void HandleDamageTaken()
+    private void HandleDamageTaken(Vector3 direction)
     {
         playerAnimation.PlayHitReaction();
     }

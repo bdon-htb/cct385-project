@@ -1864,6 +1864,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0d1b277b2fe6f3409d74c5c1445f927, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  droppedBowPrefab: {fileID: 3349700016668559438, guid: 296f17e5fc9089a49b58059b83080d20, type: 3}
+  bowDropAnchor: {fileID: 644540128020228749}
 --- !u!114 &2837574917317102817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1884,6 +1886,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 2561
   maxAimDistance: 100
+  deathCameraZoom: 0.75
   playerMeshRenderer: {fileID: 2329256281910900391}
   fpPlayerMeshRenderer: {fileID: 0}
   fpBowMeshRenderer: {fileID: 0}

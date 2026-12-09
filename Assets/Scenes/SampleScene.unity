@@ -4858,11 +4858,6 @@ MonoBehaviour:
   m_SelectedFaces: 
   m_SelectedEdges: []
   m_SelectedVertices: 
---- !u!4 &515433667 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 644540128020228749, guid: 81500f2a11c1a274ba1c10f6a525ac9c, type: 3}
-  m_PrefabInstance: {fileID: 628002722609695235}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &543776346
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21322,14 +21317,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 8004650707512366925, guid: 81500f2a11c1a274ba1c10f6a525ac9c, type: 3}
-      propertyPath: bowDropAnchor
-      value: 
-      objectReference: {fileID: 515433667}
-    - target: {fileID: 8004650707512366925, guid: 81500f2a11c1a274ba1c10f6a525ac9c, type: 3}
-      propertyPath: droppedBowPrefab
-      value: 
-      objectReference: {fileID: 3349700016668559438, guid: 296f17e5fc9089a49b58059b83080d20, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21437,17 +21424,13 @@ PrefabInstance:
       propertyPath: 'waypoints.Array.data[2]'
       value: 
       objectReference: {fileID: 1219688156}
-    - target: {fileID: 2518428541523434615, guid: 1a31ceaadc198114d818985225841275, type: 3}
-      propertyPath: logNavigationDiagnostics
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7111339352669090421, guid: 1a31ceaadc198114d818985225841275, type: 3}
       propertyPath: m_Name
       value: Ninja
       objectReference: {fileID: 0}
     - target: {fileID: 7636800784619317455, guid: 1a31ceaadc198114d818985225841275, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5908875
+      value: -6.49
       objectReference: {fileID: 0}
     - target: {fileID: 7636800784619317455, guid: 1a31ceaadc198114d818985225841275, type: 3}
       propertyPath: m_LocalPosition.y
@@ -21455,7 +21438,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7636800784619317455, guid: 1a31ceaadc198114d818985225841275, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -2.1584294
+      value: -13.54
       objectReference: {fileID: 0}
     - target: {fileID: 7636800784619317455, guid: 1a31ceaadc198114d818985225841275, type: 3}
       propertyPath: m_LocalRotation.w
