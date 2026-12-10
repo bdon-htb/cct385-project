@@ -2611,7 +2611,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5485379510164707795, guid: 80f1d08fff5b2a64392427ebd20a79a7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 4.8974743
+      value: 4.6474743
       objectReference: {fileID: 0}
     - target: {fileID: 5485379510164707795, guid: 80f1d08fff5b2a64392427ebd20a79a7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -32706,7 +32706,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8519316689753768836, guid: 83ea5c9c5633ed94d81df2a8832927f2, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
