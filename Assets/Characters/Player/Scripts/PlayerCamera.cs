@@ -59,6 +59,7 @@ public class PlayerCamera : MonoBehaviour
     private Vector3 resetCameraForward;
     private Vector3 resetCameraRight;
     private bool perspectiveLocked;
+    private bool gameplayInputDisabled;
 
     private bool IsThirdPersonCameraFullyZoomedIn =>
         Mathf.Approximately(
@@ -90,6 +91,9 @@ public class PlayerCamera : MonoBehaviour
 
     private void OnEnable()
     {
+        if (gameplayInputDisabled)
+            return;
+
         lookAction.Enable();
         zoomAction.Enable();
         cameraResetAction.Enable();
@@ -114,11 +118,11 @@ public class PlayerCamera : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!gameplayInputDisabled && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             SetCursorLock(false);
         }
-        else if (Mouse.current.leftButton.wasPressedThisFrame &&
+        else if (!gameplayInputDisabled && Mouse.current.leftButton.wasPressedThisFrame &&
                  Cursor.lockState != CursorLockMode.Locked)
         {
             SetCursorLock(true);
@@ -404,5 +408,21 @@ public class PlayerCamera : MonoBehaviour
     {
         fpBowMeshRenderer.enabled = false;
         tpBowMeshRenderer.enabled = false;
+    }
+
+    public void DisableGameplayInput()
+    {
+        gameplayInputDisabled = true;
+        isResettingCamera = false;
+        lookAction.Disable();
+        zoomAction.Disable();
+        cameraResetAction.Disable();
+
+        var firstPersonInput = firstPersonCamera.GetComponent<CinemachineInputAxisController>();
+        var thirdPersonInput = thirdPersonCamera.GetComponent<CinemachineInputAxisController>();
+        if (firstPersonInput != null) firstPersonInput.enabled = false;
+        if (thirdPersonInput != null) thirdPersonInput.enabled = false;
+
+        SetCursorLock(false);
     }
 }
