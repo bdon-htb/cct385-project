@@ -50,6 +50,9 @@ public class PlayerCamera : MonoBehaviour
     private InputAction lookAction;
     private InputAction zoomAction;
     private InputAction cameraResetAction;
+    private InputAction switchPerspectiveAction;
+    private float savedThirdPersonZoom;
+    private bool hasSavedThirdPersonZoom;
 
 
     // Runtime gameplay variables.
@@ -85,6 +88,7 @@ public class PlayerCamera : MonoBehaviour
         lookAction = inputActions.FindAction("Player/CameraLook");
         zoomAction = inputActions.FindAction("Player/CameraZoom");
         cameraResetAction = inputActions.FindAction("Player/CameraReset");
+        switchPerspectiveAction = inputActions.FindAction("Player/SwitchPerspective");
 
         SetCameraPerspective(isFirstPerson, true);
     }
@@ -97,6 +101,7 @@ public class PlayerCamera : MonoBehaviour
         lookAction.Enable();
         zoomAction.Enable();
         cameraResetAction.Enable();
+        switchPerspectiveAction.Enable();
     }
 
     private void OnDisable()
@@ -104,6 +109,7 @@ public class PlayerCamera : MonoBehaviour
         lookAction.Disable();
         zoomAction.Disable();
         cameraResetAction.Disable();
+        switchPerspectiveAction.Disable();
     }
 
     private void Start()
@@ -130,9 +136,25 @@ public class PlayerCamera : MonoBehaviour
 
         UpdateFirstPersonCameraTarget();
 
+        bool switchedDirectly = !gameplayInputDisabled 
+                                && !perspectiveLocked 
+                                && switchPerspectiveAction.WasPressedThisFrame()
+                                && !playerArchery.IsFiring();
+        if (switchedDirectly)
+        {
+            if (!isFirstPerson)
+            {
+                savedThirdPersonZoom = thirdPersonOrbitalFollow.RadialAxis.Value;
+                hasSavedThirdPersonZoom = true;
+            }
+            ToggleCameraPerspective();
+            if (!isFirstPerson && hasSavedThirdPersonZoom)
+                thirdPersonOrbitalFollow.RadialAxis.Value = savedThirdPersonZoom;
+        }
+
         float zoomInput = zoomAction.ReadValue<float>();
 
-        if (!isFirstPerson)
+        if (!switchedDirectly && !isFirstPerson)
         {
             if (cameraResetAction.WasPressedThisFrame())
                 ResetCamera();
@@ -145,7 +167,7 @@ public class PlayerCamera : MonoBehaviour
                 ToggleCameraPerspective();
             }
         }
-        else
+        else if (!switchedDirectly)
         {
             // First person -> third person.
             if (!playerArchery.IsFiring() && zoomInput < -zoomInputThreshold)
@@ -417,6 +439,7 @@ public class PlayerCamera : MonoBehaviour
         lookAction.Disable();
         zoomAction.Disable();
         cameraResetAction.Disable();
+        switchPerspectiveAction.Disable();
 
         var firstPersonInput = firstPersonCamera.GetComponent<CinemachineInputAxisController>();
         var thirdPersonInput = thirdPersonCamera.GetComponent<CinemachineInputAxisController>();

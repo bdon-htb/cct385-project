@@ -24,6 +24,7 @@ public class PlayerAudio : CharacterAudio
 
 
     private Health health;
+    private AudioSource drawAudioSource;
 
     private void Awake()
     {
@@ -35,7 +36,12 @@ public class PlayerAudio : CharacterAudio
         InitializeSounds(damageSounds, voiceAudioSource);
         InitializeSounds(deathSounds, voiceAudioSource);
 
-        bowDraw.Initialize(bowAudioSource);
+        drawAudioSource = gameObject.AddComponent<AudioSource>();
+        drawAudioSource.outputAudioMixerGroup = bowAudioSource.outputAudioMixerGroup;
+        drawAudioSource.spatialBlend = bowAudioSource.spatialBlend;
+        drawAudioSource.volume = bowAudioSource.volume;
+        drawAudioSource.playOnAwake = false;
+        bowDraw.Initialize(drawAudioSource);
         bowRelease.Initialize(bowAudioSource);
         kyudoRelease.Initialize(bowAudioSource);
 
@@ -57,6 +63,11 @@ public class PlayerAudio : CharacterAudio
     public void PlayBowDraw()
     {
         bowDraw.PlaySound();
+    }
+
+    public void StopBowDraw()
+    {
+        if (drawAudioSource != null) drawAudioSource.Stop();
     }
 
     public void PlayBowRelease(bool headshot = false)

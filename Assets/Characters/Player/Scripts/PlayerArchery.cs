@@ -27,6 +27,7 @@ public class PlayerArchery : MonoBehaviour
     private float chargeTime;
     private float releaseSpeed;
     private bool inputLocked;
+    private bool hideArrowWhenIdle;
 
     private PlayerCamera playerCamera;
     private PlayerAudio playerAudio;
@@ -75,6 +76,8 @@ public class PlayerArchery : MonoBehaviour
 
     private void OnDisable()
     {
+        hideArrowWhenIdle = false;
+        fpArrowMeshRenderer.enabled = false;
         fireAction.Disable();
         equipAction.Disable();
     }
@@ -114,6 +117,7 @@ public class PlayerArchery : MonoBehaviour
             case ArcheryState.Equipped:
                 if (fireAction.WasPressedThisFrame())
                 {
+                    hideArrowWhenIdle = false;
                     ChangeState(ArcheryState.Drawing);
                     
                     chargeTime = 0f;
@@ -123,6 +127,8 @@ public class PlayerArchery : MonoBehaviour
                 }
                 else if (equipAction.WasPressedThisFrame())
                 {
+                    hideArrowWhenIdle = false;
+                    fpArrowMeshRenderer.enabled = false;
                     ChangeState(ArcheryState.Unequipping);
                     
                     bowPosition.SetUnequippedPosition();
@@ -131,7 +137,11 @@ public class PlayerArchery : MonoBehaviour
             case ArcheryState.Drawing:
                 break;
             case ArcheryState.Ready:
-                if (fireAction.IsPressed())
+                if (equipAction.WasPressedThisFrame())
+                {
+                    CancelArchery(smoothVisuals: true);
+                }
+                else if (fireAction.IsPressed())
                 {
                     chargeTime += Time.deltaTime;
                 }
@@ -162,6 +172,18 @@ public class PlayerArchery : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (hideArrowWhenIdle && state == ArcheryState.Equipped &&
+            !fpAnimator.IsInTransition(0) &&
+            fpAnimator.GetCurrentAnimatorStateInfo(0).IsName("ArcheryStandingIdle") &&
+            bowPosition.TransitionIsComplete())
+        {
+            hideArrowWhenIdle = false;
+            fpArrowMeshRenderer.enabled = false;
+        }
+    }
+
     private void ChangeState(ArcheryState newState)
     {
         if (state == newState)
@@ -173,14 +195,14 @@ public class PlayerArchery : MonoBehaviour
 
     public void OnDrawComplete()
     {
-        if (inputLocked || !playerCamera.IsFirstPerson)
+        if (inputLocked || !playerCamera.IsFirstPerson || state != ArcheryState.Drawing)
             return;
         ChangeState(ArcheryState.Ready);
     }
 
     public void OnRecoilComplete()
     {
-        if (inputLocked || !playerCamera.IsFirstPerson)
+        if (inputLocked || !playerCamera.IsFirstPerson || state != ArcheryState.Release)
             return;
 
         ChangeState(ArcheryState.Equipped);
@@ -189,7 +211,7 @@ public class PlayerArchery : MonoBehaviour
 
     public void OnBowStringAttach()
     {
-        if (inputLocked || !playerCamera.IsFirstPerson)
+        if (inputLocked || !playerCamera.IsFirstPerson || state != ArcheryState.Drawing)
             return;
 
         bowString.BeginDraw();
@@ -198,7 +220,7 @@ public class PlayerArchery : MonoBehaviour
 
     public void OnBowStringRelease()
     {
-        if (inputLocked) return;
+        if (inputLocked || !playerCamera.IsFirstPerson || state != ArcheryState.Release) return;
         fpArrowMeshRenderer.enabled = false;
         bowString.Release();
         FireArrow();
@@ -232,29 +254,38 @@ public class PlayerArchery : MonoBehaviour
         arrow.Launch(fireDirection, releaseSpeed, transform.position);
     }
 
-    public void CancelArchery()
+    public void CancelArchery() => CancelArchery(smoothVisuals: false);
+
+    private void CancelArchery(bool smoothVisuals)
     {
         bool wasEquipped = IsHoldingBow();
+        if (playerAudio != null) playerAudio.StopBowDraw();
 
         fpAnimator.ResetTrigger("Draw");
         fpAnimator.ResetTrigger("Release");
-        fpAnimator.Play("ArcheryStandingIdle", 0, 0f);
+        if (smoothVisuals)
+            fpAnimator.CrossFadeInFixedTime("ArcheryStandingIdle", 0.25f, 0, 0f);
+        else
+            fpAnimator.Play("ArcheryStandingIdle", 0, 0f);
 
         chargeTime = 0f;
         releaseSpeed = 0f;
 
-        fpArrowMeshRenderer.enabled = false;
+        hideArrowWhenIdle = smoothVisuals && wasEquipped;
+        if (!hideArrowWhenIdle)
+            fpArrowMeshRenderer.enabled = false;
         bowString.Release();
 
         if (wasEquipped)
+        {
             ChangeState(ArcheryState.Equipped);
+            bowPosition.SetHeldPosition(!smoothVisuals);
+        }
         else
+        {
             ChangeState(ArcheryState.Unequipped);
-
-        if (wasEquipped)
-            bowPosition.SetHeldPosition(true);
-        else
             bowPosition.SetUnequippedPosition(true);
+        }
     }
 
     public bool IsFiring()
