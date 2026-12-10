@@ -5,6 +5,7 @@ using UnityEngine;
 public class ScoreVariableSO : ScriptableObject
 {
     [SerializeField] private int value;
+    private bool frozen;
 
     public int Value => value;
 
@@ -14,17 +15,24 @@ public class ScoreVariableSO : ScriptableObject
 
     public void Add(int amount)
     {
-        if (amount == 0)
+        if (frozen || amount == 0)
             return;
 
-        value += amount;
+        int previousValue = value;
+        value = (int)Math.Clamp((long)value + amount, 0L, int.MaxValue);
+        int change = value - previousValue;
+        if (change == 0)
+            return;
 
         OnValueChanged?.Invoke(value);
-        OnScoreChanged?.Invoke(amount);
+        OnScoreChanged?.Invoke(change);
     }
+
+    public void Freeze() => frozen = true;
 
     public void Reset()
     {
+        frozen = false;
         value = 0;
         OnValueChanged?.Invoke(value);
         OnReset?.Invoke();

@@ -24,6 +24,7 @@ public class ArrowProjectile : MonoBehaviour
     private bool isEmbedded;
     private Vector3 firedFrom;
     private float flightNoiseTimer;
+    public static event System.Action<Health, bool> OnEnemyKilled;
 
     private void Awake()
     {
@@ -90,6 +91,9 @@ public class ArrowProjectile : MonoBehaviour
 
             if (health.IsDead)
             {
+                if (health.TryGetComponent<EnemyAI>(out _))
+                    OnEnemyKilled?.Invoke(health, isHeadshot);
+
                 Rigidbody hitBody = collision.collider.attachedRigidbody;
 
                 if (hitBody != null && !hitBody.isKinematic)

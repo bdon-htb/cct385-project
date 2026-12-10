@@ -78,14 +78,18 @@ public class EnemyAI : MonoBehaviour
     private Vector3 pendingDamageDirection;
 
     private static event Action<Vector3, Vector3, float> OnAlert;
+    public static event Action<EnemyAI, bool> OnDirectSightChanged;
+    private bool canDirectlySeePlayer;
 
     public EnemyState State => state;
+    public bool CanDirectlySeePlayer => canDirectlySeePlayer;
     public bool IsSuspended { get; private set; }
 
     public void SuspendForVictory()
     {
         if (IsSuspended || state == EnemyState.Dead) return;
         IsSuspended = true;
+        ReportDirectSight(false);
         enemyCombat.CancelAttack();
         enemyAnimation.SetFightingStance(false);
         enemyAnimation.StopLookAround();
@@ -130,6 +134,7 @@ public class EnemyAI : MonoBehaviour
 
     private void OnDisable()
     {
+        ReportDirectSight(false);
         health.OnDeath -= HandleDeath;
         health.OnDamageTaken -= HandleDamageTaken;
 
@@ -161,6 +166,7 @@ public class EnemyAI : MonoBehaviour
 
         if (playerHealth != null && playerHealth.IsDead)
         {
+            ReportDirectSight(false);
             if (state != EnemyState.Patrol)
                 ChangeState(EnemyState.Patrol);
 
@@ -298,7 +304,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandlePatrol()
     {
-        if (enemyPerception.CanSee(player))
+        if (CheckPlayerSight())
         {
             EnterChase();
             return;
@@ -336,7 +342,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleChase()
     {
-        if (enemyPerception.CanSee(player))
+        if (CheckPlayerSight())
         {
             loseSightTimer = 0f;
             lastKnownPlayerPosition = player.position;
@@ -379,7 +385,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleInvestigate()
     {
-        if (enemyPerception.CanSee(player))
+        if (CheckPlayerSight())
         {
             EnterChase();
             return;
@@ -421,7 +427,22 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleDeath()
     {
+        ReportDirectSight(false);
         ChangeState(EnemyState.Dead);
+    }
+
+    private bool CheckPlayerSight()
+    {
+        bool visible = enemyPerception.CanSee(player);
+        ReportDirectSight(visible);
+        return visible;
+    }
+
+    private void ReportDirectSight(bool visible)
+    {
+        if (canDirectlySeePlayer == visible) return;
+        canDirectlySeePlayer = visible;
+        OnDirectSightChanged?.Invoke(this, visible);
     }
 
     private void AdvanceWaypoint()
@@ -475,7 +496,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleAttack()
     {
-        bool canSeePlayer = enemyPerception.CanSee(player);
+        bool canSeePlayer = CheckPlayerSight();
         if (canSeePlayer)
             lastKnownPlayerPosition = player.position;
 

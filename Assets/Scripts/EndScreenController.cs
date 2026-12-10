@@ -68,6 +68,7 @@ public class EndScreenController : MonoBehaviour
 
     private void DisplayScreen(string title, Color color)
     {
+        score.Freeze();
         titleText.text = title;
         titleText.color = color;
         scoreText.text = $"SCORE: {score.Value:D6}";
