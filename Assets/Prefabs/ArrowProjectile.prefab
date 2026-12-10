@@ -428,6 +428,10 @@ MonoBehaviour:
     pitchVariation: 0.05
   impactEffectPrefab: {fileID: 6928578756414825593, guid: 429aa6535da38404fabcfd8cc152801d, type: 3}
   deathImpulse: 5
+  impactNoiseRadius: 8
+  headshotMultiplier: 3
+  flightNoiseRadius: 2
+  flightNoiseInterval: 0.05
   arrowTip: {fileID: 5389289831926640462}
   arrowTrail: {fileID: 1717384086759031541}
   audioSource: {fileID: 8283654965738407200}

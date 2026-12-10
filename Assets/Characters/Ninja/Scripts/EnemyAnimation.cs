@@ -1,15 +1,18 @@
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyMovement))]
+[RequireComponent(typeof(EnemyAudio))]
 [RequireComponent(typeof(Animator))]
 public class EnemyAnimation : MonoBehaviour
 {
     private EnemyMovement enemyMovement;
+    private EnemyAudio enemyAudio;
     private Animator animator;
 
     private void Awake()
     {
         enemyMovement = GetComponent<EnemyMovement>();
+        enemyAudio = GetComponent<EnemyAudio>();
         animator = GetComponent<Animator>();
     }
 
@@ -73,5 +76,10 @@ public class EnemyAnimation : MonoBehaviour
     public void Land()
     {
         SetAirborne(false);
+    }
+
+    public void OnFootstep()
+    {
+        enemyAudio.PlayFootstep();
     }
 }
