@@ -6,6 +6,7 @@ public class Health : MonoBehaviour
     [SerializeField, Min(1)] private int maxHealth = 100;
 
     private int value;
+    private bool damageBlocked;
 
     public int Value => value;
     public int MaxHealth => maxHealth;
@@ -23,7 +24,7 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(int amount, Vector3 direction = default)
     {
-        if (IsDead || amount <= 0)
+        if (damageBlocked || IsDead || amount <= 0)
             return;
 
         value = Mathf.Max(0, value - amount);
@@ -35,6 +36,8 @@ public class Health : MonoBehaviour
         else
             OnDamageTaken?.Invoke(direction);
     }
+
+    public void BlockDamage() => damageBlocked = true;
 
     public void Heal(int amount)
     {

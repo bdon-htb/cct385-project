@@ -49,6 +49,7 @@ public class PlayerMovement : MonoBehaviour
     private bool isPreparingJump; // Jump animation has started, but have not launhed.
     private bool hasLaunchedJump; // Physical launch has already happened.
     private bool wasGrounded;
+    private bool inputLocked;
 
     private Vector2 moveInput;
     private Vector3 playerVelocity;
@@ -88,6 +89,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnEnable()
     {
+        if (inputLocked) return;
         moveAction.Enable();
         crouchAction.Enable();
         sprintAction.Enable();
@@ -139,7 +141,7 @@ public class PlayerMovement : MonoBehaviour
         moveInput = moveAction.ReadValue<Vector2>();
         moveInput = Vector2.ClampMagnitude(moveInput, 1);
 
-        if (IsGrounded)
+        if (IsGrounded && !inputLocked)
         {
             if (crouchAction.WasPressedThisFrame())
             {
@@ -189,6 +191,21 @@ public class PlayerMovement : MonoBehaviour
         wasGrounded = isGroundedNow;
 
         HandleFirstPersonFootsteps();
+    }
+
+    public void LockGameplayInput()
+    {
+        inputLocked = true;
+        moveAction.Disable();
+        crouchAction.Disable();
+        sprintAction.Disable();
+        jumpAction.Disable();
+        moveInput = Vector2.zero;
+        isSprinting = false;
+        isJumping = false;
+        isPreparingJump = false;
+        playerVelocity.x = 0f;
+        playerVelocity.z = 0f;
     }
 
     private float GetMovementSpeed()

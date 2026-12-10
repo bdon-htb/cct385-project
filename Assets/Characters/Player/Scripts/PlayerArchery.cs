@@ -26,6 +26,7 @@ public class PlayerArchery : MonoBehaviour
 
     private float chargeTime;
     private float releaseSpeed;
+    private bool inputLocked;
 
     private PlayerCamera playerCamera;
     private PlayerAudio playerAudio;
@@ -67,6 +68,7 @@ public class PlayerArchery : MonoBehaviour
 
     private void OnEnable()
     {
+        if (inputLocked) return;
         fireAction.Enable();
         equipAction.Enable();
     }
@@ -79,6 +81,7 @@ public class PlayerArchery : MonoBehaviour
 
     private void Update()
     {
+        if (inputLocked) return;
         if (!playerCamera.IsFirstPerson)
         {
             if (equipAction.WasPressedThisFrame())
@@ -170,14 +173,14 @@ public class PlayerArchery : MonoBehaviour
 
     public void OnDrawComplete()
     {
-        if (!playerCamera.IsFirstPerson)
+        if (inputLocked || !playerCamera.IsFirstPerson)
             return;
         ChangeState(ArcheryState.Ready);
     }
 
     public void OnRecoilComplete()
     {
-        if (!playerCamera.IsFirstPerson)
+        if (inputLocked || !playerCamera.IsFirstPerson)
             return;
 
         ChangeState(ArcheryState.Equipped);
@@ -186,7 +189,7 @@ public class PlayerArchery : MonoBehaviour
 
     public void OnBowStringAttach()
     {
-        if (!playerCamera.IsFirstPerson)
+        if (inputLocked || !playerCamera.IsFirstPerson)
             return;
 
         bowString.BeginDraw();
@@ -195,9 +198,18 @@ public class PlayerArchery : MonoBehaviour
 
     public void OnBowStringRelease()
     {
+        if (inputLocked) return;
         fpArrowMeshRenderer.enabled = false;
         bowString.Release();
         FireArrow();
+    }
+
+    public void LockGameplayInput()
+    {
+        inputLocked = true;
+        CancelArchery();
+        fireAction.Disable();
+        equipAction.Disable();
     }
 
     private void FireArrow()

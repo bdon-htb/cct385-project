@@ -80,6 +80,17 @@ public class EnemyAI : MonoBehaviour
     private static event Action<Vector3, Vector3, float> OnAlert;
 
     public EnemyState State => state;
+    public bool IsSuspended { get; private set; }
+
+    public void SuspendForVictory()
+    {
+        if (IsSuspended || state == EnemyState.Dead) return;
+        IsSuspended = true;
+        enemyCombat.CancelAttack();
+        enemyAnimation.SetFightingStance(false);
+        enemyAnimation.StopLookAround();
+        enemyMovement.StopAfterCurrentLink();
+    }
 
     private Transform CurrentWaypoint =>
         waypoints != null &&
@@ -134,6 +145,7 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        if (IsSuspended) return;
         if (state == EnemyState.Dead)
             return;
 
@@ -420,6 +432,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleDamageTaken(Vector3 direction)
     {
+        if (IsSuspended) return;
         if (enemyMovement.IsJumping)
         {
             pendingHitReaction = true;
@@ -496,6 +509,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleNoiseHeard(Vector3 position)
     {
+        if (IsSuspended) return;
         if (enemyMovement.IsJumping || staggerTimer > 0f)
             return;
 
@@ -513,6 +527,7 @@ public class EnemyAI : MonoBehaviour
         Vector3 targetPosition,
         float radius)
     {
+        if (IsSuspended) return;
         if (state == EnemyState.Dead ||
             state == EnemyState.Chase ||
             state == EnemyState.Attack ||

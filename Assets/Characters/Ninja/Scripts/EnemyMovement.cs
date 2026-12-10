@@ -19,6 +19,7 @@ public class EnemyMovement : MonoBehaviour
     private Vector3 jumpStart;
     private Vector3 jumpEnd;
     private float jumpElapsed;
+    private bool stopAfterLink;
 
     public bool IsJumping { get; private set; }
 
@@ -91,6 +92,14 @@ public class EnemyMovement : MonoBehaviour
         agent.isStopped = true;
     }
 
+    public void StopAfterCurrentLink()
+    {
+        stopAfterLink = true;
+        if (!agent.enabled || !agent.isOnNavMesh || IsJumping || agent.isOnOffMeshLink)
+            return;
+        agent.isStopped = true;
+    }
+
     private void PrepareJump()
     {
         IsJumping = true;
@@ -155,6 +164,8 @@ public class EnemyMovement : MonoBehaviour
 
         IsJumping = false;
         hasLaunchedJump = false;
+        if (stopAfterLink && agent.enabled && agent.isOnNavMesh)
+            agent.isStopped = true;
     }
 
     public void CancelJump()
