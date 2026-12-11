@@ -411,6 +411,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc6ac3d9d2c290640addc1cb4e08799d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowProjectile
+  damage: 1
   embedDepth: 0.15
   impactSFX:
   - clip: {fileID: 8300000, guid: 63348ba2da69a854d857855c391deae5, type: 3}
@@ -426,6 +427,11 @@ MonoBehaviour:
     pitch: 1
     pitchVariation: 0.05
   impactEffectPrefab: {fileID: 6928578756414825593, guid: 429aa6535da38404fabcfd8cc152801d, type: 3}
+  deathImpulse: 5
+  impactNoiseRadius: 8
+  headshotMultiplier: 3
+  flightNoiseRadius: 2
+  flightNoiseInterval: 0.05
   arrowTip: {fileID: 5389289831926640462}
   arrowTrail: {fileID: 1717384086759031541}
   audioSource: {fileID: 8283654965738407200}

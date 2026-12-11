@@ -193,6 +193,17 @@ public class PlayerAnimation : MonoBehaviour
         nextFootstepTime = Time.time + minFootstepDelay;
     }
 
+    public void PlayHitReaction()
+    {
+        animator.SetTrigger("HitReaction");
+    }
+
+    public void PlayDeath()
+    {
+        animator.ResetTrigger("HitReaction");
+        animator.SetTrigger("Death");
+    }
+
     private void UpdateBowAttachment()
     {
         AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);

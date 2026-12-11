@@ -29,6 +29,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float walkRotationSpeed = 5f;
     [SerializeField] private float sprintRotationSpeed = 10f;
     [SerializeField] private float jumpForce = 6f;
+    [SerializeField] private float pushForce = 15f;
 
     [Header("Audio Properties")]
     [SerializeField] private float footstepDistance = 1.5f;
@@ -48,6 +49,7 @@ public class PlayerMovement : MonoBehaviour
     private bool isPreparingJump; // Jump animation has started, but have not launhed.
     private bool hasLaunchedJump; // Physical launch has already happened.
     private bool wasGrounded;
+    private bool inputLocked;
 
     private Vector2 moveInput;
     private Vector3 playerVelocity;
@@ -87,6 +89,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnEnable()
     {
+        if (inputLocked) return;
         moveAction.Enable();
         crouchAction.Enable();
         sprintAction.Enable();
@@ -101,6 +104,32 @@ public class PlayerMovement : MonoBehaviour
         jumpAction.Disable();
     }
 
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody body = hit.collider.attachedRigidbody;
+
+        if (body == null || body.isKinematic)
+            return;
+
+        if (hit.gameObject.layer != LayerMask.NameToLayer("Ragdoll"))
+            return;
+
+        // Don't push objects we're standing on.
+        if (hit.moveDirection.y < -0.3f)
+            return;
+
+        Vector3 pushDirection = new Vector3(
+            hit.moveDirection.x,
+            0f,
+            hit.moveDirection.z
+        );
+
+        body.AddForceAtPosition(
+            pushDirection * pushForce,
+            hit.point,
+            ForceMode.Force
+        );
+    }
 
     private void Start()
     {
@@ -112,7 +141,7 @@ public class PlayerMovement : MonoBehaviour
         moveInput = moveAction.ReadValue<Vector2>();
         moveInput = Vector2.ClampMagnitude(moveInput, 1);
 
-        if (IsGrounded)
+        if (IsGrounded && !inputLocked)
         {
             if (crouchAction.WasPressedThisFrame())
             {
@@ -162,6 +191,21 @@ public class PlayerMovement : MonoBehaviour
         wasGrounded = isGroundedNow;
 
         HandleFirstPersonFootsteps();
+    }
+
+    public void LockGameplayInput()
+    {
+        inputLocked = true;
+        moveAction.Disable();
+        crouchAction.Disable();
+        sprintAction.Disable();
+        jumpAction.Disable();
+        moveInput = Vector2.zero;
+        isSprinting = false;
+        isJumping = false;
+        isPreparingJump = false;
+        playerVelocity.x = 0f;
+        playerVelocity.z = 0f;
     }
 
     private float GetMovementSpeed()

@@ -18,6 +18,8 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] private float zoomInputThreshold = 0.05f;
     [SerializeField] private LayerMask aimMask;
     [SerializeField] private float maxAimDistance = 100f;
+    [SerializeField, Range(0f, 1f)]
+    private float deathCameraZoom = 0.75f;
 
     [Header("Required References")]
     [SerializeField] private SkinnedMeshRenderer playerMeshRenderer;
@@ -48,6 +50,9 @@ public class PlayerCamera : MonoBehaviour
     private InputAction lookAction;
     private InputAction zoomAction;
     private InputAction cameraResetAction;
+    private InputAction switchPerspectiveAction;
+    private float savedThirdPersonZoom;
+    private bool hasSavedThirdPersonZoom;
 
 
     // Runtime gameplay variables.
@@ -56,6 +61,8 @@ public class PlayerCamera : MonoBehaviour
     private bool isChangingPerspective;
     private Vector3 resetCameraForward;
     private Vector3 resetCameraRight;
+    private bool perspectiveLocked;
+    private bool gameplayInputDisabled;
 
     private bool IsThirdPersonCameraFullyZoomedIn =>
         Mathf.Approximately(
@@ -81,15 +88,20 @@ public class PlayerCamera : MonoBehaviour
         lookAction = inputActions.FindAction("Player/CameraLook");
         zoomAction = inputActions.FindAction("Player/CameraZoom");
         cameraResetAction = inputActions.FindAction("Player/CameraReset");
+        switchPerspectiveAction = inputActions.FindAction("Player/SwitchPerspective");
 
         SetCameraPerspective(isFirstPerson, true);
     }
 
     private void OnEnable()
     {
+        if (gameplayInputDisabled)
+            return;
+
         lookAction.Enable();
         zoomAction.Enable();
         cameraResetAction.Enable();
+        switchPerspectiveAction.Enable();
     }
 
     private void OnDisable()
@@ -97,6 +109,7 @@ public class PlayerCamera : MonoBehaviour
         lookAction.Disable();
         zoomAction.Disable();
         cameraResetAction.Disable();
+        switchPerspectiveAction.Disable();
     }
 
     private void Start()
@@ -111,11 +124,11 @@ public class PlayerCamera : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!gameplayInputDisabled && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             SetCursorLock(false);
         }
-        else if (Mouse.current.leftButton.wasPressedThisFrame &&
+        else if (!gameplayInputDisabled && Mouse.current.leftButton.wasPressedThisFrame &&
                  Cursor.lockState != CursorLockMode.Locked)
         {
             SetCursorLock(true);
@@ -123,9 +136,25 @@ public class PlayerCamera : MonoBehaviour
 
         UpdateFirstPersonCameraTarget();
 
+        bool switchedDirectly = !gameplayInputDisabled 
+                                && !perspectiveLocked 
+                                && switchPerspectiveAction.WasPressedThisFrame()
+                                && !playerArchery.IsFiring();
+        if (switchedDirectly)
+        {
+            if (!isFirstPerson)
+            {
+                savedThirdPersonZoom = thirdPersonOrbitalFollow.RadialAxis.Value;
+                hasSavedThirdPersonZoom = true;
+            }
+            ToggleCameraPerspective();
+            if (!isFirstPerson && hasSavedThirdPersonZoom)
+                thirdPersonOrbitalFollow.RadialAxis.Value = savedThirdPersonZoom;
+        }
+
         float zoomInput = zoomAction.ReadValue<float>();
 
-        if (!isFirstPerson)
+        if (!switchedDirectly && !isFirstPerson)
         {
             if (cameraResetAction.WasPressedThisFrame())
                 ResetCamera();
@@ -138,7 +167,7 @@ public class PlayerCamera : MonoBehaviour
                 ToggleCameraPerspective();
             }
         }
-        else
+        else if (!switchedDirectly)
         {
             // First person -> third person.
             if (!playerArchery.IsFiring() && zoomInput < -zoomInputThreshold)
@@ -224,6 +253,9 @@ public class PlayerCamera : MonoBehaviour
 
     private void ToggleCameraPerspective()
     {
+        if (perspectiveLocked)
+            return;
+
         SetCameraPerspective(!isFirstPerson);
     }
 
@@ -357,23 +389,63 @@ public class PlayerCamera : MonoBehaviour
 
     public Vector3 GetFireDirection(Vector3 spawnPosition)
     {
-        Transform cameraTransform = isFirstPerson
-            ? firstPersonCameraTransform
-            : thirdPersonCameraTransform;
-        
-        Vector3 targetPoint = cameraTransform.position
-            + cameraTransform.forward * maxAimDistance;
-        
+        Camera camera = cinemachineBrain.OutputCamera;
+
+        Ray ray = camera.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
+        );
+
+        Vector3 targetPoint = ray.GetPoint(maxAimDistance);
+
         if (Physics.Raycast(
-            cameraTransform.position,
-            cameraTransform.forward,
+            ray,
             out RaycastHit hit,
             maxAimDistance,
-            aimMask))
+            aimMask,
+            QueryTriggerInteraction.Ignore))
         {
             targetPoint = hit.point;
         }
 
         return (targetPoint - spawnPosition).normalized;
+    }
+
+    public void ForceThirdPerson()
+    {
+        perspectiveLocked = true;
+        isResettingCamera = false;
+
+        if (isFirstPerson)
+            SetCameraPerspective(false);
+
+        thirdPersonOrbitalFollow.RadialAxis.Value =
+            Mathf.Lerp(
+                thirdPersonOrbitalFollow.RadialAxis.Range.x,
+                thirdPersonOrbitalFollow.RadialAxis.Range.y,
+                deathCameraZoom
+            );
+    }
+
+    public void HideBow()
+    {
+        fpBowMeshRenderer.enabled = false;
+        tpBowMeshRenderer.enabled = false;
+    }
+
+    public void DisableGameplayInput()
+    {
+        gameplayInputDisabled = true;
+        isResettingCamera = false;
+        lookAction.Disable();
+        zoomAction.Disable();
+        cameraResetAction.Disable();
+        switchPerspectiveAction.Disable();
+
+        var firstPersonInput = firstPersonCamera.GetComponent<CinemachineInputAxisController>();
+        var thirdPersonInput = thirdPersonCamera.GetComponent<CinemachineInputAxisController>();
+        if (firstPersonInput != null) firstPersonInput.enabled = false;
+        if (thirdPersonInput != null) thirdPersonInput.enabled = false;
+
+        SetCursorLock(false);
     }
 }

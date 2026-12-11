@@ -3,7 +3,8 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Headshot
   layers:
   - Default
   - TransparentFX
@@ -14,10 +15,10 @@ TagManager:
   - Player
   - Projectile
   - Viewmodel
-  - 
-  - 
-  - 
-  - 
+  - Environment
+  - Enemy
+  - EnemyHitbox
+  - Ragdoll
   - 
   - 
   - 

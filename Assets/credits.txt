@@ -1,4 +1,4 @@
-Player Model & Animation:
+Player Model, Ninja Model, & all Animations:
 https://www.mixamo.com
 
 Textures:
@@ -49,3 +49,25 @@ https://freesound.org/people/Robinhood76/sounds/126464/
 
 Wood Footstep Sounds by marb7e
 https://freesound.org/people/marb7e/packs/34203/
+
+Heart Image by Skoll
+https://game-icons.net/1x1/skoll/hearts.html#download
+
+Damage Vignette by ScratchBattles
+https://squaremeapixel.itch.io/blood-screen-effects
+
+Grunts of Male Death and Pain by thebardofblasphemy 
+https://opengameart.org/content/grunts-male-death-and-pain
+
+【商用フリーボイス音源】ゲーム風　戦闘ボイス 17種セット / 
+[Commercial free voice sound source] Game style battle voice 17types set by yukiya96
+https://booth.pm/en/items/9266665
+
+Heavy Impacts by RICHERlandTV
+https://freesound.org/people/RICHERlandTV/sounds/232358/
+
+Yoiyami Core Theme – Deep Blue Ambient Piano by Yoiyami
+https://opengameart.org/content/yoiyami-core-theme-%E2%80%93-deep-blue-ambient-piano
+
+The Dragon takes Shape by Jan125
+https://opengameart.org/content/the-dragon-takes-shape

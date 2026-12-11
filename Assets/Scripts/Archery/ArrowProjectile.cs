@@ -3,9 +3,17 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class ArrowProjectile : MonoBehaviour
 {
+    [SerializeField, Min(1)] private int damage = 1;
     [SerializeField] private float embedDepth = 0.15f;
     [SerializeField] private SoundEffect[] impactSFX;
     [SerializeField] private GameObject impactEffectPrefab;
+    [SerializeField, Min(0f)] private float deathImpulse = 5f;
+    [SerializeField, Min(0f)] private float impactNoiseRadius = 8f;
+    [SerializeField, Min(1)] private int headshotMultiplier = 2;
+
+    [Header("Flight Noise")]
+    [SerializeField, Min(0f)] private float flightNoiseRadius = 2f;
+    [SerializeField, Min(0.01f)] private float flightNoiseInterval = 0.05f;
 
     [Header("Required References")]
     [SerializeField] private Transform arrowTip;
@@ -15,6 +23,8 @@ public class ArrowProjectile : MonoBehaviour
     private Rigidbody rigidBody;
     private bool isEmbedded;
     private Vector3 firedFrom;
+    private float flightNoiseTimer;
+    public static event System.Action<Health, bool> OnEnemyKilled;
 
     private void Awake()
     {
@@ -40,8 +50,15 @@ public class ArrowProjectile : MonoBehaviour
         if (rigidBody.linearVelocity.sqrMagnitude > 0.01f)
         {
             rigidBody.MoveRotation(
-                Quaternion.LookRotation(rigidBody.linearVelocity)
-            );
+                Quaternion.LookRotation(rigidBody.linearVelocity));
+
+            flightNoiseTimer += Time.fixedDeltaTime;
+
+            if (flightNoiseTimer >= flightNoiseInterval)
+            {
+                flightNoiseTimer = 0f;
+                NoiseSystem.Emit(transform.position, flightNoiseRadius);
+            }
         }
     }
 
@@ -55,6 +72,40 @@ public class ArrowProjectile : MonoBehaviour
         arrowTrail.emitting = false;
 
         ContactPoint contact = collision.GetContact(0);
+
+        NoiseSystem.Emit(contact.point, impactNoiseRadius);
+
+        Health health = collision.collider.GetComponentInParent<Health>();
+
+        if (health != null && !health.IsDead)
+        {
+            Vector3 impactDirection = rigidBody.linearVelocity.normalized;
+
+            bool isHeadshot = collision.collider.CompareTag("Headshot");
+
+            int finalDamage = isHeadshot
+                ? damage * headshotMultiplier
+                : damage;
+
+            health.TakeDamage(finalDamage, impactDirection);
+
+            if (health.IsDead)
+            {
+                if (health.TryGetComponent<EnemyAI>(out _))
+                    OnEnemyKilled?.Invoke(health, isHeadshot);
+
+                Rigidbody hitBody = collision.collider.attachedRigidbody;
+
+                if (hitBody != null && !hitBody.isKinematic)
+                {
+                    hitBody.AddForceAtPosition(
+                        impactDirection * deathImpulse,
+                        contact.point,
+                        ForceMode.Impulse
+                    );
+                }
+            }
+        }
 
         if (collision.collider.TryGetComponent(out ArcheryTarget target))
         {
@@ -74,6 +125,8 @@ public class ArrowProjectile : MonoBehaviour
         rigidBody.linearVelocity = Vector3.zero;
         rigidBody.angularVelocity = Vector3.zero;
         rigidBody.isKinematic = true;
+        rigidBody.interpolation = RigidbodyInterpolation.None;
+        rigidBody.detectCollisions = false;
 
         // Disable further collisions.
         foreach (Collider col in GetComponentsInChildren<Collider>())
@@ -88,7 +141,7 @@ public class ArrowProjectile : MonoBehaviour
         transform.position += transform.forward * embedDepth;
 
         // Follow the object if it moves.
-        transform.SetParent(collision.transform, true);
+        transform.SetParent(collision.collider.transform, true);
 
         PlayImpactSound();
     }
@@ -108,9 +161,13 @@ public class ArrowProjectile : MonoBehaviour
         arrowTrail.emitting = false;
         arrowTrail.Clear();
 
-        rigidBody.isKinematic = false;
+        flightNoiseTimer = 0f;
+
         rigidBody.linearVelocity = Vector3.zero;
         rigidBody.angularVelocity = Vector3.zero;
+        rigidBody.detectCollisions = true;
+        rigidBody.isKinematic = false;
+        rigidBody.interpolation = RigidbodyInterpolation.Interpolate;
 
         foreach (Collider col in GetComponentsInChildren<Collider>())
         {
